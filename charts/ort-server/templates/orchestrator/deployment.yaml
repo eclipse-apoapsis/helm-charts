@@ -77,7 +77,7 @@ spec:
             {{- include "ortserver.env.fileArchiveStorage" . | nindent 12 }}
             {{- include "ortserver.env.fileListStorage" . | nindent 12 }}
             {{- include "ortserver.env.reportStorage" . | nindent 12 }}
-            {{- include "ortserver.env.typesafeConfigOverride" . | nindent 12 }}
+            {{- include "ortserver.env.javaToolOptions" .Values.orchestrator.javaOptions | nindent 12 }}
             {{- include "ortserver.env.userSecrets" . | nindent 12 }}
 
             # Config secrets
@@ -475,6 +475,12 @@ spec:
               value: {{ .Values.configSecrets.name }}
             - name: SCANNER_SECRET_FILES
               value: {{ .Values.configSecrets.files }}
+
+            {{- with include "ortserver.env.workerOverrides" . | trim }}
+
+            # Overrides for the worker pods, which inherit the environment of the orchestrator
+            {{- . | nindent 12 }}
+            {{- end }}
 
             {{- with .Values.orchestrator.extraEnv }}
             {{- toYaml . | nindent 12 }}
