@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.32.0](https://github.com/eclipse-apoapsis/helm-charts/compare/ort-server-v0.31.0...ort-server-v0.32.0) (2026-12-02)
+
+
+### Features
+
+* Allow overriding the database pool settings per component ([1db8ffb](https://github.com/eclipse-apoapsis/helm-charts/commit/1db8ffb652c6e657fa963bd42303e86e555b748a))
+* Make the JVM options of core, orchestrator, and tasks configurable ([574e581](https://github.com/eclipse-apoapsis/helm-charts/commit/574e58103837fd2c31a81dbb24a09705803751fd))
+* Support scheduling options for all components ([1890429](https://github.com/eclipse-apoapsis/helm-charts/commit/1890429c6c6baca2e79be63fa18ef01ff3bee15a))
+* Use a fixed-size database pool if only the maximum size is set ([7feb10d](https://github.com/eclipse-apoapsis/helm-charts/commit/7feb10da2ea9a14e70bfc71eea36bdea0ac42928))
+
+
+### Bug Fixes
+
+* Do not format large numbers in scientific notation ([0a0ca13](https://github.com/eclipse-apoapsis/helm-charts/commit/0a0ca1398de295842af6a7bf9a12e1cf816e25c0))
+
+
+### Performance Improvements
+
+* Tune the JVM and resource defaults of core and orchestrator ([667b151](https://github.com/eclipse-apoapsis/helm-charts/commit/667b151a2dd83824d6fe5946da0c33cc906629bc))
+
 ## [0.31.0](https://github.com/eclipse-apoapsis/helm-charts/compare/ort-server-v0.30.0...ort-server-v0.31.0) (2026-11-27)
 
 
