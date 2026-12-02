@@ -91,7 +91,8 @@ database:
   keepaliveTime: ""
   # -- Optional maximum lifetime in milliseconds of a connection in the pool. If not set, the server default is used.
   maxLifetime: ""
-  # -- Optional maximum size that the connection pool is allowed to reach. If not set, the server default is used.
+  # -- Optional maximum size that the connection pool is allowed to reach. If not set, the server default is used. Can be
+  # overridden per component, see for example `core.database`.
   maximumPoolSize: ""
   # -- Optional minimum number of idle connections that the pool tries to maintain. If not set, the server default is used.
   minimumIdle: ""
@@ -247,6 +248,23 @@ transport:
     restartPolicy: Never
     # -- The user ID to run the worker containers as.
     userId: 1000
+    # Database connection pool settings for the worker pods. If not set, the global settings in `database` are used.
+    database:
+      # -- (int) Maximum time in milliseconds to wait for a connection from the pool for the worker pods. Overrides
+      # `database.connectionTimeout`.
+      connectionTimeout:
+      # -- (int) Maximum time in milliseconds that a connection is allowed to sit idle in the pool of the worker pods. Only has
+      # an effect if `minimumIdle` is lower than `maximumPoolSize`. Overrides `database.idleTimeout`.
+      idleTimeout:
+      # -- (int) Interval in milliseconds in which idle connections of the worker pods are tested for aliveness. Overrides
+      # `database.keepaliveTime`.
+      keepaliveTime:
+      # -- (int) Maximum lifetime in milliseconds of a connection in the pool of the worker pods. Overrides `database.maxLifetime`.
+      maxLifetime:
+      # -- (int) Maximum size of the connection pool of the worker pods. Overrides `database.maximumPoolSize`.
+      maximumPoolSize:
+      # -- (int) Minimum number of idle connections in the pool of the worker pods. Overrides `database.minimumIdle`.
+      minimumIdle:
     advisor:
       # -- CPU request for advisor worker pods. If not set, no CPU request is defined.
       cpuRequest: ""
@@ -529,6 +547,24 @@ core:
   # -- Additional options for the JVM of core, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See
   # [Sizing the JVM-based components](#sizing-the-jvm-based-components).
   javaOptions: ""
+  # Database connection pool settings for core. If not set, the global settings in `database` are used.
+  database:
+    # -- (int) Maximum time in milliseconds to wait for a connection from the pool for the core. Overrides
+    # `database.connectionTimeout`.
+    connectionTimeout:
+    # -- (int) Maximum time in milliseconds that a connection is allowed to sit idle in the pool of the core. Only has
+    # an effect if `minimumIdle` is lower than `maximumPoolSize`. Overrides `database.idleTimeout`.
+    idleTimeout:
+    # -- (int) Interval in milliseconds in which idle connections of the core are tested for aliveness. Overrides
+    # `database.keepaliveTime`.
+    keepaliveTime:
+    # -- (int) Maximum lifetime in milliseconds of a connection in the pool of the core. Overrides `database.maxLifetime`.
+    maxLifetime:
+    # -- (int) Maximum size of the connection pool of the core. Overrides `database.maximumPoolSize`. Should be at least the number of
+    # requests that core is expected to handle in parallel.
+    maximumPoolSize:
+    # -- (int) Minimum number of idle connections in the pool of the core. Overrides `database.minimumIdle`.
+    minimumIdle:
   # -- Pod security context for the core deployment
   podSecurityContext: {}
   certificates:
@@ -590,6 +626,25 @@ orchestrator:
   # variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). The options are not passed on to
   # the worker pods, although they inherit the environment of the orchestrator.
   javaOptions: ""
+  # Database connection pool settings for the orchestrator. If not set, the global settings in `database` are used. Note
+  # that the worker pods inherit the environment of the orchestrator, so they use these settings, too, unless the
+  # corresponding settings in `database` or `transport.kubernetes.database` are set.
+  database:
+    # -- (int) Maximum time in milliseconds to wait for a connection from the pool for the orchestrator. Overrides
+    # `database.connectionTimeout`.
+    connectionTimeout:
+    # -- (int) Maximum time in milliseconds that a connection is allowed to sit idle in the pool of the orchestrator. Only has
+    # an effect if `minimumIdle` is lower than `maximumPoolSize`. Overrides `database.idleTimeout`.
+    idleTimeout:
+    # -- (int) Interval in milliseconds in which idle connections of the orchestrator are tested for aliveness. Overrides
+    # `database.keepaliveTime`.
+    keepaliveTime:
+    # -- (int) Maximum lifetime in milliseconds of a connection in the pool of the orchestrator. Overrides `database.maxLifetime`.
+    maxLifetime:
+    # -- (int) Maximum size of the connection pool of the orchestrator. Overrides `database.maximumPoolSize`.
+    maximumPoolSize:
+    # -- (int) Minimum number of idle connections in the pool of the orchestrator. Overrides `database.minimumIdle`.
+    minimumIdle:
   # -- Additional volumes for the orchestrator deployment
   extraVolumes: []
   # -- Additional volume mounts for the orchestrator deployment
@@ -619,6 +674,23 @@ tasks:
   # -- Additional options for the JVM of the task cron jobs, which are appended to the `JAVA_TOOL_OPTIONS` environment
   # variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components).
   javaOptions: ""
+  # Database connection pool settings for the task cron jobs. If not set, the global settings in `database` are used.
+  database:
+    # -- (int) Maximum time in milliseconds to wait for a connection from the pool for the task cron jobs. Overrides
+    # `database.connectionTimeout`.
+    connectionTimeout:
+    # -- (int) Maximum time in milliseconds that a connection is allowed to sit idle in the pool of the task cron jobs. Only has
+    # an effect if `minimumIdle` is lower than `maximumPoolSize`. Overrides `database.idleTimeout`.
+    idleTimeout:
+    # -- (int) Interval in milliseconds in which idle connections of the task cron jobs are tested for aliveness. Overrides
+    # `database.keepaliveTime`.
+    keepaliveTime:
+    # -- (int) Maximum lifetime in milliseconds of a connection in the pool of the task cron jobs. Overrides `database.maxLifetime`.
+    maxLifetime:
+    # -- (int) Maximum size of the connection pool of the task cron jobs. Overrides `database.maximumPoolSize`.
+    maximumPoolSize:
+    # -- (int) Minimum number of idle connections in the pool of the task cron jobs. Overrides `database.minimumIdle`.
+    minimumIdle:
   # -- Additional volumes for the task cron jobs
   extraVolumes: []
   # -- Additional volume mounts for the task cron jobs

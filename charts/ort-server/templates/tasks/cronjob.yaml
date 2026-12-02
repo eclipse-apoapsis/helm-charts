@@ -56,6 +56,9 @@ spec:
               env:
                 {{- include "ortserver.env.adminSecrets" $ | nindent 16 }}
                 {{- include "ortserver.env.database" $ | nindent 16 }}
+                {{- with include "ortserver.env.databasePool" (dict "root" $ "overrides" $.Values.tasks.database) | trim }}
+                {{- . | nindent 16 }}
+                {{- end }}
                 {{- include "ortserver.env.fileListStorage" $ | nindent 16 }}
                 {{- include "ortserver.env.reportStorage" $ | nindent 16 }}
                 {{- include "ortserver.env.javaToolOptions" $.Values.tasks.javaOptions | nindent 16 }}

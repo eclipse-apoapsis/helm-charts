@@ -117,3 +117,11 @@ as floats, which are formatted in scientific notation from one million on, for e
 {{- define "ortserver.formatNumber" -}}
 {{- if and (kindIs "float64" .) (eq (. | int64 | float64) .) }}{{ . | int64 }}{{ else }}{{ . }}{{ end -}}
 {{- end }}
+
+{{/*
+Return "true" if the given value is set. Null values and empty strings are treated as unset, while for example 0 and
+false are set.
+*/}}
+{{- define "ortserver.isSet" -}}
+{{- if and (not (kindIs "invalid" .)) (ne (toString .) "") }}true{{ end -}}
+{{- end }}
