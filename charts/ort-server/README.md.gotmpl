@@ -44,7 +44,8 @@ options as well.
 
 The settings for the database connection pools in `database` apply to all components and can be overridden per
 component in `core.database`, `orchestrator.database`, `tasks.database`, and `transport.kubernetes.database` for the
-worker pods.
+worker pods. If a maximum pool size is configured, but no minimum number of idle connections, the pool is created with a
+fixed size, as recommended by [HikariCP](https://github.com/brettwooldridge/HikariCP#gear-configuration-knobs-baby).
 
 Each instance of a component uses its own pool, so make sure that the database allows enough connections for all core
 and orchestrator replicas, task cron jobs, and worker pods running in parallel.

@@ -94,7 +94,9 @@ database:
   # -- Optional maximum size that the connection pool is allowed to reach. If not set, the server default is used. Can be
   # overridden per component, see for example `core.database`.
   maximumPoolSize: ""
-  # -- Optional minimum number of idle connections that the pool tries to maintain. If not set, the server default is used.
+  # -- Optional minimum number of idle connections that the pool tries to maintain. If not set, but `maximumPoolSize` is,
+  # the same value as for `maximumPoolSize` is used to get a fixed-size pool, as recommended by HikariCP. If neither is set,
+  # the server default is used.
   minimumIdle: ""
   # -- The SSL mode to use for connecting to the database. Must be one of "disable", "require", "verify-ca", or "verify-full".
   sslMode: require
@@ -263,7 +265,8 @@ transport:
       maxLifetime:
       # -- (int) Maximum size of the connection pool of the worker pods. Overrides `database.maximumPoolSize`.
       maximumPoolSize:
-      # -- (int) Minimum number of idle connections in the pool of the worker pods. Overrides `database.minimumIdle`.
+      # -- (int) Minimum number of idle connections in the pool of the worker pods. Overrides `database.minimumIdle`. If
+      # neither is set, but a maximum pool size is, the same value as for the maximum pool size is used.
       minimumIdle:
     advisor:
       # -- CPU request for advisor worker pods. If not set, no CPU request is defined.
@@ -563,7 +566,8 @@ core:
     # -- (int) Maximum size of the connection pool of the core. Overrides `database.maximumPoolSize`. Should be at least the number of
     # requests that core is expected to handle in parallel.
     maximumPoolSize:
-    # -- (int) Minimum number of idle connections in the pool of the core. Overrides `database.minimumIdle`.
+    # -- (int) Minimum number of idle connections in the pool of the core. Overrides `database.minimumIdle`. If neither
+    # is set, but a maximum pool size is, the same value as for the maximum pool size is used.
     minimumIdle:
   # -- Pod security context for the core deployment
   podSecurityContext: {}
@@ -643,7 +647,8 @@ orchestrator:
     maxLifetime:
     # -- (int) Maximum size of the connection pool of the orchestrator. Overrides `database.maximumPoolSize`.
     maximumPoolSize:
-    # -- (int) Minimum number of idle connections in the pool of the orchestrator. Overrides `database.minimumIdle`.
+    # -- (int) Minimum number of idle connections in the pool of the orchestrator. Overrides `database.minimumIdle`. If neither
+    # is set, but a maximum pool size is, the same value as for the maximum pool size is used.
     minimumIdle:
   # -- Additional volumes for the orchestrator deployment
   extraVolumes: []
@@ -689,7 +694,8 @@ tasks:
     maxLifetime:
     # -- (int) Maximum size of the connection pool of the task cron jobs. Overrides `database.maximumPoolSize`.
     maximumPoolSize:
-    # -- (int) Minimum number of idle connections in the pool of the task cron jobs. Overrides `database.minimumIdle`.
+    # -- (int) Minimum number of idle connections in the pool of the task cron jobs. Overrides `database.minimumIdle`. If neither
+    # is set, but a maximum pool size is, the same value as for the maximum pool size is used.
     minimumIdle:
   # -- Additional volumes for the task cron jobs
   extraVolumes: []
