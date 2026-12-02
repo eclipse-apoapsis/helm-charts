@@ -542,14 +542,16 @@ core:
   # [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM.
   resources:
     requests:
-      cpu: 100m
-      memory: 512Mi
+      cpu: 500m
+      memory: 2Gi
     limits:
       cpu: 2
       memory: 2Gi
   # -- Additional options for the JVM of core, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See
-  # [Sizing the JVM-based components](#sizing-the-jvm-based-components).
-  javaOptions: ""
+  # [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the G1 garbage collector is used,
+  # which performs better for a server application than the Serial GC that the JVM selects for small containers, and
+  # the maximum heap size is set to 70% of the memory limit.
+  javaOptions: "-XX:+UseG1GC -XX:MaxRAMPercentage=70"
   # Database connection pool settings for core. If not set, the global settings in `database` are used.
   database:
     # -- (int) Maximum time in milliseconds to wait for a connection from the pool for the core. Overrides
@@ -596,7 +598,7 @@ orchestrator:
   resources:
     requests:
       cpu: 100m
-      memory: 256Mi
+      memory: 1Gi
     limits:
       cpu: 1
       memory: 1Gi
@@ -628,8 +630,10 @@ orchestrator:
     failureThreshold: 3
   # -- Additional options for the JVM of the orchestrator, which are appended to the `JAVA_TOOL_OPTIONS` environment
   # variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). The options are not passed on to
-  # the worker pods, although they inherit the environment of the orchestrator.
-  javaOptions: ""
+  # the worker pods, although they inherit the environment of the orchestrator. By default, the G1 garbage collector is
+  # used and the maximum heap size is set to 60% of the memory limit, which leaves enough memory for the non-heap memory
+  # of the JVM in the small default container.
+  javaOptions: "-XX:+UseG1GC -XX:MaxRAMPercentage=60"
   # Database connection pool settings for the orchestrator. If not set, the global settings in `database` are used. Note
   # that the worker pods inherit the environment of the orchestrator, so they use these settings, too, unless the
   # corresponding settings in `database` or `transport.kubernetes.database` are set.
