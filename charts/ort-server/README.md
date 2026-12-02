@@ -247,8 +247,8 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | core.readinessProbe.timeoutSeconds | int | `5` | Timeout for the readiness probe |
 | core.readinessProbe.successThreshold | int | `1` | Minimum consecutive successes for the readiness probe to be considered successful |
 | core.readinessProbe.failureThreshold | int | `6` | Minimum consecutive failures for the readiness probe to be considered failed |
-| core.resources | object | `{"limits":{"cpu":2,"memory":"2Gi"},"requests":{"cpu":"100m","memory":"512Mi"}}` | CPU and memory requests and limits for the core deployment. See [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM. |
-| core.javaOptions | string | `""` | Additional options for the JVM of core, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). |
+| core.resources | object | `{"limits":{"cpu":2,"memory":"2Gi"},"requests":{"cpu":"500m","memory":"2Gi"}}` | CPU and memory requests and limits for the core deployment. See [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM. |
+| core.javaOptions | string | `"-XX:+UseG1GC -XX:MaxRAMPercentage=70"` | Additional options for the JVM of core, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the G1 garbage collector is used, which performs better for a server application than the Serial GC that the JVM selects for small containers, and the maximum heap size is set to 70% of the memory limit. |
 | core.database.connectionTimeout | int | `nil` | Maximum time in milliseconds to wait for a connection from the pool for the core. Overrides `database.connectionTimeout`. |
 | core.database.idleTimeout | int | `nil` | Maximum time in milliseconds that a connection is allowed to sit idle in the pool of the core. Only has an effect if `minimumIdle` is lower than `maximumPoolSize`. Overrides `database.idleTimeout`. |
 | core.database.keepaliveTime | int | `nil` | Interval in milliseconds in which idle connections of the core are tested for aliveness. Overrides `database.keepaliveTime`. |
@@ -262,7 +262,7 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | core.extraEnv | list | `[]` | Additional environment variables for the core deployment. Must not contain variables that are already set by the chart, as duplicate entries are rejected by server-side apply. |
 | core.extraInitContainers | list | `[]` | Additional init containers for the core deployment |
 | orchestrator.strategy | object | `{"type":"RollingUpdate"}` | Deployment strategy for the orchestrator component |
-| orchestrator.resources | object | `{"limits":{"cpu":1,"memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}}` | CPU and memory requests and limits for the orchestrator deployment. See [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM. |
+| orchestrator.resources | object | `{"limits":{"cpu":1,"memory":"1Gi"},"requests":{"cpu":"100m","memory":"1Gi"}}` | CPU and memory requests and limits for the orchestrator deployment. See [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM. |
 | orchestrator.livenessProbe.enabled | bool | `true` | Enable livenessProbe for the orchestrator deployment |
 | orchestrator.livenessProbe.initialDelaySeconds | int | `30` | Initial delay before the liveness probe is initiated |
 | orchestrator.livenessProbe.periodSeconds | int | `10` | Period between liveness probe checks |
@@ -275,7 +275,7 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | orchestrator.readinessProbe.timeoutSeconds | int | `5` | Timeout for the readiness probe |
 | orchestrator.readinessProbe.successThreshold | int | `1` | Minimum consecutive successes for the readiness probe to be considered successful |
 | orchestrator.readinessProbe.failureThreshold | int | `3` | Minimum consecutive failures for the readiness probe to be considered failed |
-| orchestrator.javaOptions | string | `""` | Additional options for the JVM of the orchestrator, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). The options are not passed on to the worker pods, although they inherit the environment of the orchestrator. |
+| orchestrator.javaOptions | string | `"-XX:+UseG1GC -XX:MaxRAMPercentage=60"` | Additional options for the JVM of the orchestrator, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). The options are not passed on to the worker pods, although they inherit the environment of the orchestrator. By default, the G1 garbage collector is used and the maximum heap size is set to 60% of the memory limit, which leaves enough memory for the non-heap memory of the JVM in the small default container. |
 | orchestrator.database.connectionTimeout | int | `nil` | Maximum time in milliseconds to wait for a connection from the pool for the orchestrator. Overrides `database.connectionTimeout`. |
 | orchestrator.database.idleTimeout | int | `nil` | Maximum time in milliseconds that a connection is allowed to sit idle in the pool of the orchestrator. Only has an effect if `minimumIdle` is lower than `maximumPoolSize`. Overrides `database.idleTimeout`. |
 | orchestrator.database.keepaliveTime | int | `nil` | Interval in milliseconds in which idle connections of the orchestrator are tested for aliveness. Overrides `database.keepaliveTime`. |
