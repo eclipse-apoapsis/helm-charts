@@ -136,16 +136,16 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: ADVISOR_SENDER_TRANSPORT_BACKOFF_LIMIT
-              value: "{{ .Values.transport.kubernetes.backoffLimit }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.backoffLimit | quote }}
             - name: ADVISOR_SENDER_TRANSPORT_RESTART_POLICY
               value: {{ .Values.transport.kubernetes.restartPolicy }}
             {{- with .Values.transport.kubernetes.advisor.cpuRequest }}
             - name: ADVISOR_SENDER_TRANSPORT_CPU_REQUEST
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             {{- with .Values.transport.kubernetes.advisor.cpuLimit }}
             - name: ADVISOR_SENDER_TRANSPORT_CPU_LIMIT
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             - name: ADVISOR_SENDER_TRANSPORT_MEMORY_REQUEST
               value: {{ .Values.transport.kubernetes.advisor.memoryRequest }}
@@ -158,7 +158,7 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: ADVISOR_USER_ID
-              value: "{{ .Values.transport.kubernetes.userId }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.userId | quote }}
             # Advisor worker config used by sender
             {{- if .Values.configFileProvider.gitConfig.enabled }}
             - name: ADVISOR_CONFIG_FILE_PROVIDER
@@ -191,16 +191,16 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: ANALYZER_SENDER_TRANSPORT_BACKOFF_LIMIT
-              value: "{{ .Values.transport.kubernetes.backoffLimit }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.backoffLimit | quote }}
             - name: ANALYZER_SENDER_TRANSPORT_RESTART_POLICY
               value: {{ .Values.transport.kubernetes.restartPolicy }}
             {{- with .Values.transport.kubernetes.analyzer.cpuRequest }}
             - name: ANALYZER_SENDER_TRANSPORT_CPU_REQUEST
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             {{- with .Values.transport.kubernetes.analyzer.cpuLimit }}
             - name: ANALYZER_SENDER_TRANSPORT_CPU_LIMIT
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             - name: ANALYZER_SENDER_TRANSPORT_MEMORY_REQUEST
               value: {{ .Values.transport.kubernetes.analyzer.memoryRequest }}
@@ -213,7 +213,7 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: ANALYZER_USER_ID
-              value: "{{ .Values.transport.kubernetes.userId }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.userId | quote }}
             # Analyzer worker config used by sender
             {{- if .Values.configFileProvider.gitConfig.enabled }}
             - name: ANALYZER_CONFIG_FILE_PROVIDER
@@ -270,16 +270,16 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: CONFIG_SENDER_TRANSPORT_BACKOFF_LIMIT
-              value: "{{ .Values.transport.kubernetes.backoffLimit }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.backoffLimit | quote }}
             - name: CONFIG_SENDER_TRANSPORT_RESTART_POLICY
               value: {{ .Values.transport.kubernetes.restartPolicy }}
             {{- with .Values.transport.kubernetes.config.cpuRequest }}
             - name: CONFIG_SENDER_TRANSPORT_CPU_REQUEST
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             {{- with .Values.transport.kubernetes.config.cpuLimit }}
             - name: CONFIG_SENDER_TRANSPORT_CPU_LIMIT
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             - name: CONFIG_SENDER_TRANSPORT_MEMORY_REQUEST
               value: {{ .Values.transport.kubernetes.config.memoryRequest }}
@@ -292,7 +292,7 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: CONFIG_USER_ID
-              value: "{{ .Values.transport.kubernetes.userId }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.userId | quote }}
             # Config worker config used by sender
             {{- if .Values.configFileProvider.gitConfig.enabled }}
             - name: CONFIG_CONFIG_FILE_PROVIDER
@@ -325,16 +325,16 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: EVALUATOR_SENDER_TRANSPORT_BACKOFF_LIMIT
-              value: "{{ .Values.transport.kubernetes.backoffLimit }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.backoffLimit | quote }}
             - name: EVALUATOR_SENDER_TRANSPORT_RESTART_POLICY
               value: {{ .Values.transport.kubernetes.restartPolicy }}
             {{- with .Values.transport.kubernetes.evaluator.cpuRequest }}
             - name: EVALUATOR_SENDER_TRANSPORT_CPU_REQUEST
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             {{- with .Values.transport.kubernetes.evaluator.cpuLimit }}
             - name: EVALUATOR_SENDER_TRANSPORT_CPU_LIMIT
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             - name: EVALUATOR_SENDER_TRANSPORT_MEMORY_REQUEST
               value: {{ .Values.transport.kubernetes.evaluator.memoryRequest }}
@@ -347,7 +347,7 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: EVALUATOR_USER_ID
-              value: "{{ .Values.transport.kubernetes.userId }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.userId | quote }}
             # Evaluator worker config used by sender
             {{- if .Values.configFileProvider.gitConfig.enabled }}
             - name: EVALUATOR_CONFIG_FILE_PROVIDER
@@ -380,16 +380,16 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: REPORTER_SENDER_TRANSPORT_BACKOFF_LIMIT
-              value: "{{ .Values.transport.kubernetes.backoffLimit }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.backoffLimit | quote }}
             - name: REPORTER_SENDER_TRANSPORT_RESTART_POLICY
               value: {{ .Values.transport.kubernetes.restartPolicy }}
             {{- with .Values.transport.kubernetes.reporter.cpuRequest }}
             - name: REPORTER_SENDER_TRANSPORT_CPU_REQUEST
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             {{- with .Values.transport.kubernetes.reporter.cpuLimit }}
             - name: REPORTER_SENDER_TRANSPORT_CPU_LIMIT
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             - name: REPORTER_SENDER_TRANSPORT_MEMORY_REQUEST
               value: {{ .Values.transport.kubernetes.reporter.memoryRequest }}
@@ -402,7 +402,7 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: REPORTER_USER_ID
-              value: "{{ .Values.transport.kubernetes.userId }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.userId | quote }}
             # Reporter worker config used by sender
             {{- if .Values.configFileProvider.gitConfig.enabled }}
             - name: REPORTER_CONFIG_FILE_PROVIDER
@@ -435,16 +435,16 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: SCANNER_SENDER_TRANSPORT_BACKOFF_LIMIT
-              value: "{{ .Values.transport.kubernetes.backoffLimit }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.backoffLimit | quote }}
             - name: SCANNER_SENDER_TRANSPORT_RESTART_POLICY
               value: {{ .Values.transport.kubernetes.restartPolicy }}
             {{- with .Values.transport.kubernetes.scanner.cpuRequest }}
             - name: SCANNER_SENDER_TRANSPORT_CPU_REQUEST
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             {{- with .Values.transport.kubernetes.scanner.cpuLimit }}
             - name: SCANNER_SENDER_TRANSPORT_CPU_LIMIT
-              value: "{{ . }}"
+              value: {{ include "ortserver.formatNumber" . | quote }}
             {{- end }}
             - name: SCANNER_SENDER_TRANSPORT_MEMORY_REQUEST
               value: {{ .Values.transport.kubernetes.scanner.memoryRequest }}
@@ -457,7 +457,7 @@ spec:
               value: {{ . | quote }}
             {{- end }}
             - name: SCANNER_USER_ID
-              value: "{{ .Values.transport.kubernetes.userId }}"
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.userId | quote }}
             # Scanner worker config used by sender
             {{- if .Values.configFileProvider.gitConfig.enabled }}
             - name: SCANNER_CONFIG_FILE_PROVIDER

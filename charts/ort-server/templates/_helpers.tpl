@@ -109,3 +109,11 @@ Returns an empty string when no labels are configured.
 {{- end -}}
 {{- join "," $pairs -}}
 {{- end }}
+
+{{/*
+Format a value as string. Integral numbers are formatted without exponent, because numbers from values files are parsed
+as floats, which are formatted in scientific notation from one million on, for example 1.8e+06.
+*/}}
+{{- define "ortserver.formatNumber" -}}
+{{- if and (kindIs "float64" .) (eq (. | int64 | float64) .) }}{{ . | int64 }}{{ else }}{{ . }}{{ end -}}
+{{- end }}

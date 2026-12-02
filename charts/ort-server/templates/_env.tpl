@@ -3,7 +3,7 @@
 - name: DB_HOST
   value: {{ .Values.database.host | quote }}
 - name: DB_PORT
-  value: {{ .Values.database.port | quote }}
+  value: {{ include "ortserver.formatNumber" .Values.database.port | quote }}
 - name: DB_NAME
   value: {{ .Values.database.name | quote }}
 - name: DB_SCHEMA
@@ -21,27 +21,27 @@
 {{- end }}
 {{- with .Values.database.connectionTimeout }}
 - name: DB_CONNECTION_TIMEOUT
-  value: {{ . | quote }}
+  value: {{ include "ortserver.formatNumber" . | quote }}
 {{- end }}
 {{- with .Values.database.idleTimeout }}
 - name: DB_IDLE_TIMEOUT
-  value: {{ . | quote }}
+  value: {{ include "ortserver.formatNumber" . | quote }}
 {{- end }}
 {{- with .Values.database.keepaliveTime }}
 - name: DB_KEEPALIVE_TIME
-  value: {{ . | quote }}
+  value: {{ include "ortserver.formatNumber" . | quote }}
 {{- end }}
 {{- with .Values.database.maxLifetime }}
 - name: DB_MAX_LIFETIME
-  value: {{ . | quote }}
+  value: {{ include "ortserver.formatNumber" . | quote }}
 {{- end }}
 {{- with .Values.database.maximumPoolSize }}
 - name: DB_MAXIMUM_POOL_SIZE
-  value: {{ . | quote }}
+  value: {{ include "ortserver.formatNumber" . | quote }}
 {{- end }}
 {{- with .Values.database.minimumIdle }}
 - name: DB_MINIMUM_IDLE
-  value: {{ . | quote }}
+  value: {{ include "ortserver.formatNumber" . | quote }}
 {{- end }}
 - name: DB_SSL_MODE
   value: {{ .Values.database.sslMode | quote }}
@@ -115,7 +115,7 @@ Environment variable entry for a RabbitMQ password (used for CONFIG_FORCE_* over
   value: {{ .Values.secrets.database.salt | quote }}
 {{- end }}
 - name: DATABASE_SECRETS_KEY_VERSION
-  value: "{{ .Values.secrets.database.keyVersion }}"
+  value: {{ include "ortserver.formatNumber" .Values.secrets.database.keyVersion | quote }}
 {{- else if .Values.secrets.fileBased.enabled }}
 - name: SECRETS_PROVIDER_NAME
   value: fileBased
@@ -175,7 +175,7 @@ Environment variable entry for a RabbitMQ password (used for CONFIG_FORCE_* over
 {{- end }}
 {{- with .Values.logFileService.elasticsearch.pageSize }}
 - name: ELASTICSEARCH_PAGE_SIZE
-  value: {{ . | quote }}
+  value: {{ include "ortserver.formatNumber" . | quote }}
 {{- end }}
 {{- with .Values.logFileService.elasticsearch.username }}
 - name: ELASTICSEARCH_USERNAME
@@ -198,7 +198,7 @@ Environment variable entry for a RabbitMQ password (used for CONFIG_FORCE_* over
   value: {{ .Values.logFileService.loki.namespace | quote }}
 {{- with .Values.logFileService.loki.queryLimit }}
 - name: LOKI_QUERY_LIMIT
-  value: {{ . | quote }}
+  value: {{ include "ortserver.formatNumber" . | quote }}
 {{- end }}
 {{- with .Values.logFileService.loki.username }}
 - name: LOKI_USERNAME
@@ -245,7 +245,7 @@ properties have environment variable substitutions configured.
 - name: FILE_ARCHIVE_STORAGE_NAMESPACE
   value: {{ .Values.storage.database.namespaces.fileArchives }}
 - name: FILE_ARCHIVE_STORAGE_IN_MEMORY_LIMIT
-  value: "{{ .Values.storage.database.inMemoryLimit }}"
+  value: {{ include "ortserver.formatNumber" .Values.storage.database.inMemoryLimit | quote }}
 {{- else if .Values.storage.s3.enabled }}
 - name: FILE_ARCHIVE_STORAGE_NAME
   value: s3
@@ -293,7 +293,7 @@ properties have environment variable substitutions configured.
 - name: FILE_LIST_STORAGE_NAMESPACE
   value: {{ .Values.storage.database.namespaces.fileLists }}
 - name: FILE_LIST_STORAGE_IN_MEMORY_LIMIT
-  value: "{{ .Values.storage.database.inMemoryLimit }}"
+  value: {{ include "ortserver.formatNumber" .Values.storage.database.inMemoryLimit | quote }}
 {{- else if .Values.storage.s3.enabled }}
 - name: FILE_LIST_STORAGE_NAME
   value: s3
@@ -341,7 +341,7 @@ properties have environment variable substitutions configured.
 - name: REPORT_STORAGE_NAMESPACE
   value: {{ .Values.storage.database.namespaces.reports }}
 - name: REPORT_STORAGE_IN_MEMORY_LIMIT
-  value: "{{ .Values.storage.database.inMemoryLimit }}"
+  value: {{ include "ortserver.formatNumber" .Values.storage.database.inMemoryLimit | quote }}
 {{- else if .Values.storage.s3.enabled }}
 - name: REPORT_STORAGE_NAME
   value: s3
