@@ -152,29 +152,29 @@ spec:
 
             # Projections
             - name: PROJECTIONS_LEASE_DURATION_SECONDS
-              value: "{{ .Values.core.projections.leaseDurationSeconds }}"
+              value: {{ include "ortserver.formatNumber" .Values.core.projections.leaseDurationSeconds | quote }}
             - name: PROJECTIONS_MAX_PARALLEL_BUILDS
-              value: "{{ .Values.core.projections.maxParallelBuilds }}"
+              value: {{ include "ortserver.formatNumber" .Values.core.projections.maxParallelBuilds | quote }}
             - name: PROJECTIONS_RECOVERY_INTERVAL_SECONDS
-              value: "{{ .Values.core.projections.recoveryIntervalSeconds }}"
+              value: {{ include "ortserver.formatNumber" .Values.core.projections.recoveryIntervalSeconds | quote }}
             - name: PROJECTIONS_MAX_ATTEMPTS
-              value: "{{ .Values.core.projections.maxAttempts }}"
+              value: {{ include "ortserver.formatNumber" .Values.core.projections.maxAttempts | quote }}
             - name: PROJECTIONS_RETRY_DELAY_SECONDS
-              value: "{{ .Values.core.projections.retryDelaySeconds }}"
+              value: {{ include "ortserver.formatNumber" .Values.core.projections.retryDelaySeconds | quote }}
             - name: PROJECTIONS_ASYNC_REQUEST_WAIT_MILLIS
-              value: "{{ .Values.core.projections.asyncRequestWaitMillis }}"
+              value: {{ include "ortserver.formatNumber" .Values.core.projections.asyncRequestWaitMillis | quote }}
             - name: PROJECTIONS_SYNC_REQUEST_WAIT_MILLIS
-              value: "{{ .Values.core.projections.syncRequestWaitMillis }}"
+              value: {{ include "ortserver.formatNumber" .Values.core.projections.syncRequestWaitMillis | quote }}
 
             # Rate limits
             - name: RATE_LIMIT_MAX_REQUESTS
-              value: "{{ .Values.core.rateLimit.public.maxRequests }}"
+              value: {{ include "ortserver.formatNumber" .Values.core.rateLimit.public.maxRequests | quote }}
             - name: RATE_LIMIT_WINDOW_MS
-              value: "{{ .Values.core.rateLimit.public.windowMs }}"
+              value: {{ include "ortserver.formatNumber" .Values.core.rateLimit.public.windowMs | quote }}
             - name: RATE_LIMIT_AUTHORIZED_MAX_REQUESTS
-              value: "{{ .Values.core.rateLimit.authorized.maxRequests }}"
+              value: {{ include "ortserver.formatNumber" .Values.core.rateLimit.authorized.maxRequests | quote }}
             - name: RATE_LIMIT_AUTHORIZED_WINDOW_MS
-              value: "{{ .Values.core.rateLimit.authorized.windowMs }}"
+              value: {{ include "ortserver.formatNumber" .Values.core.rateLimit.authorized.windowMs | quote }}
             {{- if not (kindIs "invalid" .Values.core.trustedProxies) }}
             - name: TRUSTED_PROXIES
               value: {{ .Values.core.trustedProxies | quote }}

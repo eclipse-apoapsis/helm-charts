@@ -93,63 +93,63 @@ spec:
                 # delete-old-ort-runs task
                 {{- if eq .name "delete-old-ort-runs" }}
                 - name: DATA_RETENTION_ORT_RUN_DAYS
-                  value: "{{ .dataRetention.ortRunDays }}"
+                  value: {{ include "ortserver.formatNumber" .dataRetention.ortRunDays | quote }}
                 {{- end }}
 
                 # delete-orphaned-entities task
                 {{- if eq .name "delete-orphaned-entities" }}
                 - name: ORPHANED_VCS_INFO_LIMIT
-                  value: "{{ .vcsInfo.limit }}"
+                  value: {{ include "ortserver.formatNumber" .vcsInfo.limit | quote }}
                 - name: ORPHANED_VCS_INFO_CHUNK_SIZE
-                  value: "{{ .vcsInfo.chunkSize }}"
+                  value: {{ include "ortserver.formatNumber" .vcsInfo.chunkSize | quote }}
                 - name: ORPHANED_REMOTE_ARTIFACTS_LIMIT
-                  value: "{{ .remoteArtifacts.limit }}"
+                  value: {{ include "ortserver.formatNumber" .remoteArtifacts.limit | quote }}
                 - name: ORPHANED_REMOTE_ARTIFACTS_CHUNK_SIZE
-                  value: "{{ .remoteArtifacts.chunkSize }}"
+                  value: {{ include "ortserver.formatNumber" .remoteArtifacts.chunkSize | quote }}
                 - name: ORPHANED_SNIPPETS_LIMIT
-                  value: "{{ .snippets.limit }}"
+                  value: {{ include "ortserver.formatNumber" .snippets.limit | quote }}
                 - name: ORPHANED_SNIPPETS_CHUNK_SIZE
-                  value: "{{ .snippets.chunkSize }}"
+                  value: {{ include "ortserver.formatNumber" .snippets.chunkSize | quote }}
                 - name: ORPHANED_SNIPPET_FINDINGS_LIMIT
-                  value: "{{ .snippetFindings.limit }}"
+                  value: {{ include "ortserver.formatNumber" .snippetFindings.limit | quote }}
                 - name: ORPHANED_SNIPPET_FINDINGS_CHUNK_SIZE
-                  value: "{{ .snippetFindings.chunkSize }}"
+                  value: {{ include "ortserver.formatNumber" .snippetFindings.chunkSize | quote }}
                 {{- end }}
 
                 # delete-unused-projections task
                 {{- if eq .name "delete-unused-projections" }}
                 - name: PROJECTIONS_RETENTION_DAYS
-                  value: "{{ .retentionDays }}"
+                  value: {{ include "ortserver.formatNumber" .retentionDays | quote }}
                 {{- end }}
 
                 # kubernetes-reaper task
                 {{- if eq .name "kubernetes-reaper" }}
                 - name: MONITOR_REAPER_MAX_AGE
-                  value: "{{ .reaperMaxAge }}"
+                  value: {{ include "ortserver.formatNumber" .reaperMaxAge | quote }}
                 {{- end }}
 
                 # kubernetes-long-running-jobs-finder task
                 {{- if eq .name "kubernetes-long-running-jobs-finder" }}
                 - name: MONITOR_TIMEOUT_CONFIG
-                  value: "{{ .timeouts.configWorker }}"
+                  value: {{ include "ortserver.formatNumber" .timeouts.configWorker | quote }}
                 - name: MONITOR_TIMEOUT_ANALYZER
-                  value: "{{ .timeouts.analyzerWorker }}"
+                  value: {{ include "ortserver.formatNumber" .timeouts.analyzerWorker | quote }}
                 - name: MONITOR_TIMEOUT_ADVISOR
-                  value: "{{ .timeouts.advisorWorker }}"
+                  value: {{ include "ortserver.formatNumber" .timeouts.advisorWorker | quote }}
                 - name: MONITOR_TIMEOUT_SCANNER
-                  value: "{{ .timeouts.scannerWorker }}"
+                  value: {{ include "ortserver.formatNumber" .timeouts.scannerWorker | quote }}
                 - name: MONITOR_TIMEOUT_EVALUATOR
-                  value: "{{ .timeouts.evaluatorWorker }}"
+                  value: {{ include "ortserver.formatNumber" .timeouts.evaluatorWorker | quote }}
                 - name: MONITOR_TIMEOUT_REPORTER
-                  value: "{{ .timeouts.reporterWorker }}"
+                  value: {{ include "ortserver.formatNumber" .timeouts.reporterWorker | quote }}
                 - name: MONITOR_TIMEOUT_NOTIFIER
-                  value: "{{ .timeouts.notifierWorker }}"
+                  value: {{ include "ortserver.formatNumber" .timeouts.notifierWorker | quote }}
                 {{- end }}
 
                 # kubernetes-lost-jobs-finder task
                 {{- if eq .name "kubernetes-lost-jobs-finder" }}
                 - name: MONITOR_LOST_JOBS_MIN_AGE
-                  value: "{{ .lostJobsMinAge }}"
+                  value: {{ include "ortserver.formatNumber" .lostJobsMinAge | quote }}
                 {{- end }}
 
                 # sync-keycloak-users task
@@ -172,11 +172,11 @@ spec:
                 - name: KEYCLOAK_CLIENT_ID
                   value: {{ $.Values.core.keycloak.clientId | quote }}
                 - name: USER_SYNC_MAX_DELETED_USERS
-                  value: {{ .maxDeletedUsers | quote }}
+                  value: {{ include "ortserver.formatNumber" .maxDeletedUsers | quote }}
                 - name: USER_SYNC_MAX_DELETED_SHARE
-                  value: {{ .maxDeletedShare | quote }}
+                  value: {{ include "ortserver.formatNumber" .maxDeletedShare | quote }}
                 - name: USER_SYNC_PAGE_SIZE
-                  value: {{ .pageSize | quote }}
+                  value: {{ include "ortserver.formatNumber" .pageSize | quote }}
                 {{- end }}
 
                 {{- with $.Values.tasks.extraEnv }}
