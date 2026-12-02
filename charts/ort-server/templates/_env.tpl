@@ -19,30 +19,6 @@
 {{- else }}
   value: {{ .Values.database.password | quote }}
 {{- end }}
-{{- with .Values.database.connectionTimeout }}
-- name: DB_CONNECTION_TIMEOUT
-  value: {{ include "ortserver.formatNumber" . | quote }}
-{{- end }}
-{{- with .Values.database.idleTimeout }}
-- name: DB_IDLE_TIMEOUT
-  value: {{ include "ortserver.formatNumber" . | quote }}
-{{- end }}
-{{- with .Values.database.keepaliveTime }}
-- name: DB_KEEPALIVE_TIME
-  value: {{ include "ortserver.formatNumber" . | quote }}
-{{- end }}
-{{- with .Values.database.maxLifetime }}
-- name: DB_MAX_LIFETIME
-  value: {{ include "ortserver.formatNumber" . | quote }}
-{{- end }}
-{{- with .Values.database.maximumPoolSize }}
-- name: DB_MAXIMUM_POOL_SIZE
-  value: {{ include "ortserver.formatNumber" . | quote }}
-{{- end }}
-{{- with .Values.database.minimumIdle }}
-- name: DB_MINIMUM_IDLE
-  value: {{ include "ortserver.formatNumber" . | quote }}
-{{- end }}
 - name: DB_SSL_MODE
   value: {{ .Values.database.sslMode | quote }}
 {{- with .Values.database.sslCert }}
@@ -231,18 +207,76 @@ variables. Expects the additional JVM options as string, which may be empty.
 {{- end -}}
 
 {{/*
+Mapping from the names of the database connection pool settings to the environment variables that configure them.
+*/}}
+{{- define "ortserver.databasePoolEnvNames" -}}
+connectionTimeout: DB_CONNECTION_TIMEOUT
+idleTimeout: DB_IDLE_TIMEOUT
+keepaliveTime: DB_KEEPALIVE_TIME
+maxLifetime: DB_MAX_LIFETIME
+maximumPoolSize: DB_MAXIMUM_POOL_SIZE
+minimumIdle: DB_MINIMUM_IDLE
+{{- end -}}
+
+{{/*
+The effective database connection pool settings of a component as YAML map from setting names to string values. Settings
+of the component take precedence over the global settings in `database`. Settings that are set in neither are omitted,
+so that the defaults of ORT Server apply. Expects a dict with:
+  - root: the root template context (.)
+  - overrides: the database settings of the component, may be empty
+*/}}
+{{- define "ortserver.databasePool" -}}
+{{- $global := .root.Values.database | default dict -}}
+{{- $overrides := .overrides | default dict -}}
+{{- $result := dict -}}
+{{- range $key, $_ := include "ortserver.databasePoolEnvNames" . | fromYaml -}}
+  {{- if include "ortserver.isSet" (get $overrides $key) -}}
+    {{- $_ := set $result $key (include "ortserver.formatNumber" (get $overrides $key)) -}}
+  {{- else if include "ortserver.isSet" (get $global $key) -}}
+    {{- $_ := set $result $key (include "ortserver.formatNumber" (get $global $key)) -}}
+  {{- end -}}
+{{- end -}}
+{{- toYaml $result -}}
+{{- end -}}
+
+{{/*
+Environment variables to configure the database connection pool of a component. Expects the same dict as
+"ortserver.databasePool".
+*/}}
+{{- define "ortserver.env.databasePool" -}}
+{{- $pool := include "ortserver.databasePool" . | fromYaml -}}
+{{- range $key, $envName := include "ortserver.databasePoolEnvNames" . | fromYaml }}
+{{- if hasKey $pool $key }}
+- name: {{ $envName }}
+  value: {{ get $pool $key | quote }}
+{{- end }}
+{{- end }}
+{{- end -}}
+
+{{/*
 Environment variables of the orchestrator that override settings for the worker pods. The Kubernetes transport passes
 the whole environment of the orchestrator to the worker pods, where variables prefixed with the uppercase name of the
-worker, for example `ANALYZER_`, replace the variables without the prefix. This is used to keep the JVM options of the
-orchestrator out of the worker pods, because the workers start child processes in the same container, which would
-inherit options like the maximum heap size.
+worker, for example `ANALYZER_`, replace the variables without the prefix. This is used to keep the JVM options and the
+database connection pool settings of the orchestrator out of the worker pods:
+  - The JVM options of the orchestrator are not applied to the workers, because they start child processes in the same
+    container, which would inherit options like the maximum heap size.
+  - The database connection pool settings of the workers are applied if they differ from those of the orchestrator.
 */}}
 {{- define "ortserver.env.workerOverrides" -}}
+{{- $orchestratorPool := include "ortserver.databasePool" (dict "root" . "overrides" .Values.orchestrator.database) | fromYaml -}}
+{{- $workerPool := include "ortserver.databasePool" (dict "root" . "overrides" .Values.transport.kubernetes.database) | fromYaml -}}
+{{- $poolEnvNames := include "ortserver.databasePoolEnvNames" . | fromYaml -}}
 {{- $javaToolOptions := include "ortserver.javaToolOptions" .Values.orchestrator.javaOptions -}}
 {{- range $worker := list "ADVISOR" "ANALYZER" "CONFIG" "EVALUATOR" "NOTIFIER" "REPORTER" "SCANNER" }}
 {{- if ne $javaToolOptions (include "ortserver.javaToolOptions" "") }}
 - name: {{ $worker }}_JAVA_TOOL_OPTIONS
   value: {{ include "ortserver.javaToolOptions" "" | quote }}
+{{- end }}
+{{- range $key, $envName := $poolEnvNames }}
+{{- if and (hasKey $workerPool $key) (ne (get $workerPool $key) (get $orchestratorPool $key | toString)) }}
+- name: {{ $worker }}_{{ $envName }}
+  value: {{ get $workerPool $key | quote }}
+{{- end }}
 {{- end }}
 {{- end }}
 {{- end -}}

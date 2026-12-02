@@ -40,6 +40,15 @@ The worker pods inherit the environment of the orchestrator, but the chart preve
 from being applied to them, because the workers start child processes in the same container, which would inherit the
 options as well.
 
+## Database connection pools
+
+The settings for the database connection pools in `database` apply to all components and can be overridden per
+component in `core.database`, `orchestrator.database`, `tasks.database`, and `transport.kubernetes.database` for the
+worker pods.
+
+Each instance of a component uses its own pool, so make sure that the database allows enough connections for all core
+and orchestrator replicas, task cron jobs, and worker pods running in parallel.
+
 {{ template "chart.valuesSection" . }}
 
 <!-- x-release-please-start-version -->

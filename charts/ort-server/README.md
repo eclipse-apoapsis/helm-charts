@@ -31,6 +31,15 @@ The worker pods inherit the environment of the orchestrator, but the chart preve
 from being applied to them, because the workers start child processes in the same container, which would inherit the
 options as well.
 
+## Database connection pools
+
+The settings for the database connection pools in `database` apply to all components and can be overridden per
+component in `core.database`, `orchestrator.database`, `tasks.database`, and `transport.kubernetes.database` for the
+worker pods.
+
+Each instance of a component uses its own pool, so make sure that the database allows enough connections for all core
+and orchestrator replicas, task cron jobs, and worker pods running in parallel.
+
 ## Values
 
 | Key | Type | Default | Description |
@@ -73,7 +82,7 @@ options as well.
 | database.idleTimeout | string | `""` | Optional maximum time in milliseconds that a connection is allowed to sit idle in the pool. If not set, the server default is used. |
 | database.keepaliveTime | string | `""` | Optional interval in milliseconds in which connections are tested for aliveness. If not set, the server default is used. |
 | database.maxLifetime | string | `""` | Optional maximum lifetime in milliseconds of a connection in the pool. If not set, the server default is used. |
-| database.maximumPoolSize | string | `""` | Optional maximum size that the connection pool is allowed to reach. If not set, the server default is used. |
+| database.maximumPoolSize | string | `""` | Optional maximum size that the connection pool is allowed to reach. If not set, the server default is used. Can be overridden per component, see for example `core.database`. |
 | database.minimumIdle | string | `""` | Optional minimum number of idle connections that the pool tries to maintain. If not set, the server default is used. |
 | database.sslMode | string | `"require"` | The SSL mode to use for connecting to the database. Must be one of "disable", "require", "verify-ca", or "verify-full". |
 | database.sslCert | string | `""` | Optional path to the client SSL certificate to use for connecting to the database. |
@@ -136,6 +145,12 @@ options as well.
 | transport.kubernetes.backoffLimit | int | `0` | The backoff limit for the worker pods. This is the number of retries before marking a job as failed. |
 | transport.kubernetes.restartPolicy | string | `"Never"` | The restart policy for the worker pods. Must be one of "Always", "OnFailure", or "Never". Should usually not be changed as failing worker jobs are handled by the orchestrator. |
 | transport.kubernetes.userId | int | `1000` | The user ID to run the worker containers as. |
+| transport.kubernetes.database.connectionTimeout | int | `nil` | Maximum time in milliseconds to wait for a connection from the pool for the worker pods. Overrides `database.connectionTimeout`. |
+| transport.kubernetes.database.idleTimeout | int | `nil` | Maximum time in milliseconds that a connection is allowed to sit idle in the pool of the worker pods. Only has an effect if `minimumIdle` is lower than `maximumPoolSize`. Overrides `database.idleTimeout`. |
+| transport.kubernetes.database.keepaliveTime | int | `nil` | Interval in milliseconds in which idle connections of the worker pods are tested for aliveness. Overrides `database.keepaliveTime`. |
+| transport.kubernetes.database.maxLifetime | int | `nil` | Maximum lifetime in milliseconds of a connection in the pool of the worker pods. Overrides `database.maxLifetime`. |
+| transport.kubernetes.database.maximumPoolSize | int | `nil` | Maximum size of the connection pool of the worker pods. Overrides `database.maximumPoolSize`. |
+| transport.kubernetes.database.minimumIdle | int | `nil` | Minimum number of idle connections in the pool of the worker pods. Overrides `database.minimumIdle`. |
 | transport.kubernetes.advisor.cpuRequest | string | `""` | CPU request for advisor worker pods. If not set, no CPU request is defined. |
 | transport.kubernetes.advisor.cpuLimit | string | `""` | CPU limit for advisor worker pods. If not set, no CPU limit is defined. |
 | transport.kubernetes.advisor.memoryRequest | string | `"1Gi"` | Memory request for advisor worker pods. If not set, no memory request is defined. |
@@ -233,6 +248,12 @@ options as well.
 | core.readinessProbe.failureThreshold | int | `6` | Minimum consecutive failures for the readiness probe to be considered failed |
 | core.resources | object | `{"limits":{"cpu":2,"memory":"2Gi"},"requests":{"cpu":"100m","memory":"512Mi"}}` | CPU and memory requests and limits for the core deployment. See [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM. |
 | core.javaOptions | string | `""` | Additional options for the JVM of core, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). |
+| core.database.connectionTimeout | int | `nil` | Maximum time in milliseconds to wait for a connection from the pool for the core. Overrides `database.connectionTimeout`. |
+| core.database.idleTimeout | int | `nil` | Maximum time in milliseconds that a connection is allowed to sit idle in the pool of the core. Only has an effect if `minimumIdle` is lower than `maximumPoolSize`. Overrides `database.idleTimeout`. |
+| core.database.keepaliveTime | int | `nil` | Interval in milliseconds in which idle connections of the core are tested for aliveness. Overrides `database.keepaliveTime`. |
+| core.database.maxLifetime | int | `nil` | Maximum lifetime in milliseconds of a connection in the pool of the core. Overrides `database.maxLifetime`. |
+| core.database.maximumPoolSize | int | `nil` | Maximum size of the connection pool of the core. Overrides `database.maximumPoolSize`. Should be at least the number of requests that core is expected to handle in parallel. |
+| core.database.minimumIdle | int | `nil` | Minimum number of idle connections in the pool of the core. Overrides `database.minimumIdle`. |
 | core.podSecurityContext | object | `{}` | Pod security context for the core deployment |
 | core.certificates.path | string | `""` | Path to a directory containing PEM-encoded certificates to import into the Java keystore at startup. Each file in the directory must contain one PEM-encoded certificate. When set, the container command is overridden to run the import script before starting the application. Typical usage: mount a Kubernetes Secret (one key per certificate) via extraVolumes and extraVolumeMounts, then set this to the mount path. |
 | core.extraVolumes | list | `[]` | Additional volumes for the core deployment |
@@ -254,6 +275,12 @@ options as well.
 | orchestrator.readinessProbe.successThreshold | int | `1` | Minimum consecutive successes for the readiness probe to be considered successful |
 | orchestrator.readinessProbe.failureThreshold | int | `3` | Minimum consecutive failures for the readiness probe to be considered failed |
 | orchestrator.javaOptions | string | `""` | Additional options for the JVM of the orchestrator, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). The options are not passed on to the worker pods, although they inherit the environment of the orchestrator. |
+| orchestrator.database.connectionTimeout | int | `nil` | Maximum time in milliseconds to wait for a connection from the pool for the orchestrator. Overrides `database.connectionTimeout`. |
+| orchestrator.database.idleTimeout | int | `nil` | Maximum time in milliseconds that a connection is allowed to sit idle in the pool of the orchestrator. Only has an effect if `minimumIdle` is lower than `maximumPoolSize`. Overrides `database.idleTimeout`. |
+| orchestrator.database.keepaliveTime | int | `nil` | Interval in milliseconds in which idle connections of the orchestrator are tested for aliveness. Overrides `database.keepaliveTime`. |
+| orchestrator.database.maxLifetime | int | `nil` | Maximum lifetime in milliseconds of a connection in the pool of the orchestrator. Overrides `database.maxLifetime`. |
+| orchestrator.database.maximumPoolSize | int | `nil` | Maximum size of the connection pool of the orchestrator. Overrides `database.maximumPoolSize`. |
+| orchestrator.database.minimumIdle | int | `nil` | Minimum number of idle connections in the pool of the orchestrator. Overrides `database.minimumIdle`. |
 | orchestrator.extraVolumes | list | `[]` | Additional volumes for the orchestrator deployment |
 | orchestrator.extraVolumeMounts | list | `[]` | Additional volume mounts for the orchestrator deployment |
 | orchestrator.extraEnv | list | `[]` | Additional environment variables for the orchestrator deployment. Must not contain variables that are already set by the chart, as duplicate entries are rejected by server-side apply. |
@@ -261,6 +288,12 @@ options as well.
 | tasks.resources | object | `{"limits":{"cpu":1,"memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}}` | CPU and memory requests and limits for the task cron jobs. See [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM. |
 | tasks.certificates.path | string | `""` | Path to a directory containing PEM-encoded certificates to import into the Java keystore at startup. Each file in the directory must contain one PEM-encoded certificate. When set, the container command is overridden to run the import script before starting the application. Typical usage: mount a Kubernetes Secret (one key per certificate) via extraVolumes and extraVolumeMounts, then set this to the mount path. |
 | tasks.javaOptions | string | `""` | Additional options for the JVM of the task cron jobs, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). |
+| tasks.database.connectionTimeout | int | `nil` | Maximum time in milliseconds to wait for a connection from the pool for the task cron jobs. Overrides `database.connectionTimeout`. |
+| tasks.database.idleTimeout | int | `nil` | Maximum time in milliseconds that a connection is allowed to sit idle in the pool of the task cron jobs. Only has an effect if `minimumIdle` is lower than `maximumPoolSize`. Overrides `database.idleTimeout`. |
+| tasks.database.keepaliveTime | int | `nil` | Interval in milliseconds in which idle connections of the task cron jobs are tested for aliveness. Overrides `database.keepaliveTime`. |
+| tasks.database.maxLifetime | int | `nil` | Maximum lifetime in milliseconds of a connection in the pool of the task cron jobs. Overrides `database.maxLifetime`. |
+| tasks.database.maximumPoolSize | int | `nil` | Maximum size of the connection pool of the task cron jobs. Overrides `database.maximumPoolSize`. |
+| tasks.database.minimumIdle | int | `nil` | Minimum number of idle connections in the pool of the task cron jobs. Overrides `database.minimumIdle`. |
 | tasks.extraVolumes | list | `[]` | Additional volumes for the task cron jobs |
 | tasks.extraVolumeMounts | list | `[]` | Additional volume mounts for the task cron jobs |
 | tasks.extraEnv | list | `[]` | Additional environment variables for the task cron jobs. Must not contain variables that are already set by the chart, as duplicate entries are rejected by server-side apply. |
