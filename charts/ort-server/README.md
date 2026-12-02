@@ -255,6 +255,10 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | core.database.maxLifetime | int | `nil` | Maximum lifetime in milliseconds of a connection in the pool of the core. Overrides `database.maxLifetime`. |
 | core.database.maximumPoolSize | int | `nil` | Maximum size of the connection pool of the core. Overrides `database.maximumPoolSize`. Should be at least the number of requests that core is expected to handle in parallel. |
 | core.database.minimumIdle | int | `nil` | Minimum number of idle connections in the pool of the core. Overrides `database.minimumIdle`. If neither is set, but a maximum pool size is, the same value as for the maximum pool size is used. |
+| core.nodeSelector | object | `{}` | Node labels for scheduling the core pods |
+| core.tolerations | list | `[]` | Tolerations for scheduling the core pods |
+| core.affinity | object | `{}` | Affinity rules for scheduling the core pods |
+| core.topologySpreadConstraints | list | `[]` | Topology spread constraints for scheduling the core pods |
 | core.podSecurityContext | object | `{}` | Pod security context for the core deployment |
 | core.certificates.path | string | `""` | Path to a directory containing PEM-encoded certificates to import into the Java keystore at startup. Each file in the directory must contain one PEM-encoded certificate. When set, the container command is overridden to run the import script before starting the application. Typical usage: mount a Kubernetes Secret (one key per certificate) via extraVolumes and extraVolumeMounts, then set this to the mount path. |
 | core.extraVolumes | list | `[]` | Additional volumes for the core deployment |
@@ -282,6 +286,10 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | orchestrator.database.maxLifetime | int | `nil` | Maximum lifetime in milliseconds of a connection in the pool of the orchestrator. Overrides `database.maxLifetime`. |
 | orchestrator.database.maximumPoolSize | int | `nil` | Maximum size of the connection pool of the orchestrator. Overrides `database.maximumPoolSize`. |
 | orchestrator.database.minimumIdle | int | `nil` | Minimum number of idle connections in the pool of the orchestrator. Overrides `database.minimumIdle`. If neither is set, but a maximum pool size is, the same value as for the maximum pool size is used. |
+| orchestrator.nodeSelector | object | `{}` | Node labels for scheduling the orchestrator pods |
+| orchestrator.tolerations | list | `[]` | Tolerations for scheduling the orchestrator pods |
+| orchestrator.affinity | object | `{}` | Affinity rules for scheduling the orchestrator pods |
+| orchestrator.topologySpreadConstraints | list | `[]` | Topology spread constraints for scheduling the orchestrator pods |
 | orchestrator.extraVolumes | list | `[]` | Additional volumes for the orchestrator deployment |
 | orchestrator.extraVolumeMounts | list | `[]` | Additional volume mounts for the orchestrator deployment |
 | orchestrator.extraEnv | list | `[]` | Additional environment variables for the orchestrator deployment. Must not contain variables that are already set by the chart, as duplicate entries are rejected by server-side apply. |
@@ -295,6 +303,10 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | tasks.database.maxLifetime | int | `nil` | Maximum lifetime in milliseconds of a connection in the pool of the task cron jobs. Overrides `database.maxLifetime`. |
 | tasks.database.maximumPoolSize | int | `nil` | Maximum size of the connection pool of the task cron jobs. Overrides `database.maximumPoolSize`. |
 | tasks.database.minimumIdle | int | `nil` | Minimum number of idle connections in the pool of the task cron jobs. Overrides `database.minimumIdle`. If neither is set, but a maximum pool size is, the same value as for the maximum pool size is used. |
+| tasks.nodeSelector | object | `{}` | Node labels for scheduling the task cron job pods |
+| tasks.tolerations | list | `[]` | Tolerations for scheduling the task cron job pods |
+| tasks.affinity | object | `{}` | Affinity rules for scheduling the task cron job pods |
+| tasks.topologySpreadConstraints | list | `[]` | Topology spread constraints for scheduling the task cron job pods |
 | tasks.extraVolumes | list | `[]` | Additional volumes for the task cron jobs |
 | tasks.extraVolumeMounts | list | `[]` | Additional volume mounts for the task cron jobs |
 | tasks.extraEnv | list | `[]` | Additional environment variables for the task cron jobs. Must not contain variables that are already set by the chart, as duplicate entries are rejected by server-side apply. |
@@ -342,6 +354,10 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | ui.clientId | string | `""` | The OpenID Connect client ID used by the UI for authentication. If empty, the default of the UI image is used. |
 | ui.service.port | int | `8082` | The port to use for the UI service. |
 | ui.resources | object | `{"limits":{"cpu":"500m","memory":"256Mi"},"requests":{"cpu":"50m","memory":"64Mi"}}` | CPU and memory requests and limits for the UI deployment |
+| ui.nodeSelector | object | `{}` | Node labels for scheduling the UI pods |
+| ui.tolerations | list | `[]` | Tolerations for scheduling the UI pods |
+| ui.affinity | object | `{}` | Affinity rules for scheduling the UI pods |
+| ui.topologySpreadConstraints | list | `[]` | Topology spread constraints for scheduling the UI pods |
 | ui.livenessProbe.enabled | bool | `true` | Enable livenessProbe for the UI deployment |
 | ui.livenessProbe.initialDelaySeconds | int | `15` | Initial delay before the liveness probe is initiated |
 | ui.livenessProbe.periodSeconds | int | `10` | Period between liveness probe checks |

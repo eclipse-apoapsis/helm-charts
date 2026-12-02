@@ -26,6 +26,22 @@ spec:
         spec:
           restartPolicy: Never
           serviceAccountName: {{ include "ortserver.fullname" $ }}-tasks-sa
+          {{- with $.Values.tasks.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $.Values.tasks.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $.Values.tasks.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $.Values.tasks.topologySpreadConstraints }}
+          topologySpreadConstraints:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           volumes:
             {{- with $.Values.tasks.extraVolumes }}
             {{- toYaml . | nindent 12 }}

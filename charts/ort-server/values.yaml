@@ -571,6 +571,14 @@ core:
     # -- (int) Minimum number of idle connections in the pool of the core. Overrides `database.minimumIdle`. If neither
     # is set, but a maximum pool size is, the same value as for the maximum pool size is used.
     minimumIdle:
+  # -- Node labels for scheduling the core pods
+  nodeSelector: {}
+  # -- Tolerations for scheduling the core pods
+  tolerations: []
+  # -- Affinity rules for scheduling the core pods
+  affinity: {}
+  # -- Topology spread constraints for scheduling the core pods
+  topologySpreadConstraints: []
   # -- Pod security context for the core deployment
   podSecurityContext: {}
   certificates:
@@ -654,6 +662,14 @@ orchestrator:
     # -- (int) Minimum number of idle connections in the pool of the orchestrator. Overrides `database.minimumIdle`. If neither
     # is set, but a maximum pool size is, the same value as for the maximum pool size is used.
     minimumIdle:
+  # -- Node labels for scheduling the orchestrator pods
+  nodeSelector: {}
+  # -- Tolerations for scheduling the orchestrator pods
+  tolerations: []
+  # -- Affinity rules for scheduling the orchestrator pods
+  affinity: {}
+  # -- Topology spread constraints for scheduling the orchestrator pods
+  topologySpreadConstraints: []
   # -- Additional volumes for the orchestrator deployment
   extraVolumes: []
   # -- Additional volume mounts for the orchestrator deployment
@@ -701,6 +717,14 @@ tasks:
     # -- (int) Minimum number of idle connections in the pool of the task cron jobs. Overrides `database.minimumIdle`. If neither
     # is set, but a maximum pool size is, the same value as for the maximum pool size is used.
     minimumIdle:
+  # -- Node labels for scheduling the task cron job pods
+  nodeSelector: {}
+  # -- Tolerations for scheduling the task cron job pods
+  tolerations: []
+  # -- Affinity rules for scheduling the task cron job pods
+  affinity: {}
+  # -- Topology spread constraints for scheduling the task cron job pods
+  topologySpreadConstraints: []
   # -- Additional volumes for the task cron jobs
   extraVolumes: []
   # -- Additional volume mounts for the task cron jobs
@@ -818,6 +842,14 @@ ui:
     limits:
       cpu: 500m
       memory: 256Mi
+  # -- Node labels for scheduling the UI pods
+  nodeSelector: {}
+  # -- Tolerations for scheduling the UI pods
+  tolerations: []
+  # -- Affinity rules for scheduling the UI pods
+  affinity: {}
+  # -- Topology spread constraints for scheduling the UI pods
+  topologySpreadConstraints: []
   livenessProbe:
     # -- Enable livenessProbe for the UI deployment
     enabled: true
