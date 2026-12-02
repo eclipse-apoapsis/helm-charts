@@ -216,12 +216,35 @@ Environment variable entry for a RabbitMQ password (used for CONFIG_FORCE_* over
 {{- end -}}
 
 {{/*
-Allow setting all typesafe config properties with environment variables. This is required because not all config
-properties have environment variable substitutions configured.
+Environment variable for the options of the JVM. The option `-Dconfig.override_with_env_vars=true` is always set, because
+not all config properties have environment variable substitutions configured, so they need to be set with environment
+variables. Expects the additional JVM options as string, which may be empty.
 */}}
-{{- define "ortserver.env.typesafeConfigOverride" -}}
+{{- define "ortserver.env.javaToolOptions" -}}
 - name: JAVA_TOOL_OPTIONS
-  value: "-Dconfig.override_with_env_vars=true"
+  value: {{ include "ortserver.javaToolOptions" . | quote }}
+{{- end -}}
+
+{{/* The value of the JAVA_TOOL_OPTIONS environment variable. Expects the additional JVM options as string. */}}
+{{- define "ortserver.javaToolOptions" -}}
+{{- list "-Dconfig.override_with_env_vars=true" (toString (. | default "") | trim) | compact | join " " -}}
+{{- end -}}
+
+{{/*
+Environment variables of the orchestrator that override settings for the worker pods. The Kubernetes transport passes
+the whole environment of the orchestrator to the worker pods, where variables prefixed with the uppercase name of the
+worker, for example `ANALYZER_`, replace the variables without the prefix. This is used to keep the JVM options of the
+orchestrator out of the worker pods, because the workers start child processes in the same container, which would
+inherit options like the maximum heap size.
+*/}}
+{{- define "ortserver.env.workerOverrides" -}}
+{{- $javaToolOptions := include "ortserver.javaToolOptions" .Values.orchestrator.javaOptions -}}
+{{- range $worker := list "ADVISOR" "ANALYZER" "CONFIG" "EVALUATOR" "NOTIFIER" "REPORTER" "SCANNER" }}
+{{- if ne $javaToolOptions (include "ortserver.javaToolOptions" "") }}
+- name: {{ $worker }}_JAVA_TOOL_OPTIONS
+  value: {{ include "ortserver.javaToolOptions" "" | quote }}
+{{- end }}
+{{- end }}
 {{- end -}}
 
 {{/* Environment variables to configure the file archive storage. */}}

@@ -15,6 +15,31 @@
 
 {{ template "chart.requirementsSection" . }}
 
+## Sizing the JVM-based components
+
+Core, the orchestrator, and the task cron jobs run on the JVM, which sizes itself from the resource limits of the container:
+
+- The maximum heap size is a percentage of the memory limit, 25% by default. Change it with `-XX:MaxRAMPercentage` in the
+  `javaOptions` of the component. Leave enough memory for the non-heap memory of the JVM, like metaspace, thread stacks,
+  and direct buffers.
+- The number of processors the JVM uses is the CPU limit rounded up. It determines the number of garbage collection and
+  JIT compiler threads and the size of thread pools. If no garbage collector is configured explicitly, the JVM uses the
+  Serial GC if less than 2 processors or less than 1792 MiB of memory are available. Use `-XX:ActiveProcessorCount` to
+  override the number of processors.
+- When a container reaches its CPU limit, it is throttled until the next scheduling period. This happens easily during
+  startup, when the JIT compiler is busy, and during garbage collection, so the CPU limit should not be too low.
+- Set the memory request to the same value as the memory limit. The heap is sized from the limit, so the JVM eventually
+  uses this memory. If the request is lower, the node may not have enough memory for it, and pods using more memory than
+  requested are the first to be evicted when the node runs low on memory.
+
+The JVM options of a component are set in its `javaOptions` value and are appended to the `JAVA_TOOL_OPTIONS`
+environment variable. Do not set `JAVA_TOOL_OPTIONS` or `JDK_JAVA_OPTIONS` via `extraEnv`: the chart sets the former, and
+the latter contains options that the ORT Server images require.
+
+The worker pods inherit the environment of the orchestrator, but the chart prevents the JVM options of the orchestrator
+from being applied to them, because the workers start child processes in the same container, which would inherit the
+options as well.
+
 {{ template "chart.valuesSection" . }}
 
 <!-- x-release-please-start-version -->

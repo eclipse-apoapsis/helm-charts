@@ -517,7 +517,8 @@ core:
     successThreshold: 1
     # -- Minimum consecutive failures for the readiness probe to be considered failed
     failureThreshold: 6
-  # -- CPU and memory requests and limits for the core deployment
+  # -- CPU and memory requests and limits for the core deployment. See
+  # [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM.
   resources:
     requests:
       cpu: 100m
@@ -525,6 +526,9 @@ core:
     limits:
       cpu: 2
       memory: 2Gi
+  # -- Additional options for the JVM of core, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See
+  # [Sizing the JVM-based components](#sizing-the-jvm-based-components).
+  javaOptions: ""
   # -- Pod security context for the core deployment
   podSecurityContext: {}
   certificates:
@@ -547,7 +551,8 @@ orchestrator:
   # -- Deployment strategy for the orchestrator component
   strategy:
     type: RollingUpdate
-  # -- CPU and memory requests and limits for the orchestrator deployment
+  # -- CPU and memory requests and limits for the orchestrator deployment. See
+  # [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM.
   resources:
     requests:
       cpu: 100m
@@ -581,6 +586,10 @@ orchestrator:
     successThreshold: 1
     # -- Minimum consecutive failures for the readiness probe to be considered failed
     failureThreshold: 3
+  # -- Additional options for the JVM of the orchestrator, which are appended to the `JAVA_TOOL_OPTIONS` environment
+  # variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). The options are not passed on to
+  # the worker pods, although they inherit the environment of the orchestrator.
+  javaOptions: ""
   # -- Additional volumes for the orchestrator deployment
   extraVolumes: []
   # -- Additional volume mounts for the orchestrator deployment
@@ -592,7 +601,8 @@ orchestrator:
   extraInitContainers: []
 
 tasks:
-  # -- CPU and memory requests and limits for the task cron jobs
+  # -- CPU and memory requests and limits for the task cron jobs. See
+  # [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM.
   resources:
     requests:
       cpu: 100m
@@ -606,6 +616,9 @@ tasks:
     # application. Typical usage: mount a Kubernetes Secret (one key per certificate) via extraVolumes and extraVolumeMounts, then set this
     # to the mount path.
     path: ""
+  # -- Additional options for the JVM of the task cron jobs, which are appended to the `JAVA_TOOL_OPTIONS` environment
+  # variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components).
+  javaOptions: ""
   # -- Additional volumes for the task cron jobs
   extraVolumes: []
   # -- Additional volume mounts for the task cron jobs

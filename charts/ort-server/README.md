@@ -6,6 +6,31 @@
 
 A generic Helm chart for the ORT Server.
 
+## Sizing the JVM-based components
+
+Core, the orchestrator, and the task cron jobs run on the JVM, which sizes itself from the resource limits of the container:
+
+- The maximum heap size is a percentage of the memory limit, 25% by default. Change it with `-XX:MaxRAMPercentage` in the
+  `javaOptions` of the component. Leave enough memory for the non-heap memory of the JVM, like metaspace, thread stacks,
+  and direct buffers.
+- The number of processors the JVM uses is the CPU limit rounded up. It determines the number of garbage collection and
+  JIT compiler threads and the size of thread pools. If no garbage collector is configured explicitly, the JVM uses the
+  Serial GC if less than 2 processors or less than 1792 MiB of memory are available. Use `-XX:ActiveProcessorCount` to
+  override the number of processors.
+- When a container reaches its CPU limit, it is throttled until the next scheduling period. This happens easily during
+  startup, when the JIT compiler is busy, and during garbage collection, so the CPU limit should not be too low.
+- Set the memory request to the same value as the memory limit. The heap is sized from the limit, so the JVM eventually
+  uses this memory. If the request is lower, the node may not have enough memory for it, and pods using more memory than
+  requested are the first to be evicted when the node runs low on memory.
+
+The JVM options of a component are set in its `javaOptions` value and are appended to the `JAVA_TOOL_OPTIONS`
+environment variable. Do not set `JAVA_TOOL_OPTIONS` or `JDK_JAVA_OPTIONS` via `extraEnv`: the chart sets the former, and
+the latter contains options that the ORT Server images require.
+
+The worker pods inherit the environment of the orchestrator, but the chart prevents the JVM options of the orchestrator
+from being applied to them, because the workers start child processes in the same container, which would inherit the
+options as well.
+
 ## Values
 
 | Key | Type | Default | Description |
@@ -206,7 +231,8 @@ A generic Helm chart for the ORT Server.
 | core.readinessProbe.timeoutSeconds | int | `5` | Timeout for the readiness probe |
 | core.readinessProbe.successThreshold | int | `1` | Minimum consecutive successes for the readiness probe to be considered successful |
 | core.readinessProbe.failureThreshold | int | `6` | Minimum consecutive failures for the readiness probe to be considered failed |
-| core.resources | object | `{"limits":{"cpu":2,"memory":"2Gi"},"requests":{"cpu":"100m","memory":"512Mi"}}` | CPU and memory requests and limits for the core deployment |
+| core.resources | object | `{"limits":{"cpu":2,"memory":"2Gi"},"requests":{"cpu":"100m","memory":"512Mi"}}` | CPU and memory requests and limits for the core deployment. See [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM. |
+| core.javaOptions | string | `""` | Additional options for the JVM of core, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). |
 | core.podSecurityContext | object | `{}` | Pod security context for the core deployment |
 | core.certificates.path | string | `""` | Path to a directory containing PEM-encoded certificates to import into the Java keystore at startup. Each file in the directory must contain one PEM-encoded certificate. When set, the container command is overridden to run the import script before starting the application. Typical usage: mount a Kubernetes Secret (one key per certificate) via extraVolumes and extraVolumeMounts, then set this to the mount path. |
 | core.extraVolumes | list | `[]` | Additional volumes for the core deployment |
@@ -214,7 +240,7 @@ A generic Helm chart for the ORT Server.
 | core.extraEnv | list | `[]` | Additional environment variables for the core deployment. Must not contain variables that are already set by the chart, as duplicate entries are rejected by server-side apply. |
 | core.extraInitContainers | list | `[]` | Additional init containers for the core deployment |
 | orchestrator.strategy | object | `{"type":"RollingUpdate"}` | Deployment strategy for the orchestrator component |
-| orchestrator.resources | object | `{"limits":{"cpu":1,"memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}}` | CPU and memory requests and limits for the orchestrator deployment |
+| orchestrator.resources | object | `{"limits":{"cpu":1,"memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}}` | CPU and memory requests and limits for the orchestrator deployment. See [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM. |
 | orchestrator.livenessProbe.enabled | bool | `true` | Enable livenessProbe for the orchestrator deployment |
 | orchestrator.livenessProbe.initialDelaySeconds | int | `30` | Initial delay before the liveness probe is initiated |
 | orchestrator.livenessProbe.periodSeconds | int | `10` | Period between liveness probe checks |
@@ -227,12 +253,14 @@ A generic Helm chart for the ORT Server.
 | orchestrator.readinessProbe.timeoutSeconds | int | `5` | Timeout for the readiness probe |
 | orchestrator.readinessProbe.successThreshold | int | `1` | Minimum consecutive successes for the readiness probe to be considered successful |
 | orchestrator.readinessProbe.failureThreshold | int | `3` | Minimum consecutive failures for the readiness probe to be considered failed |
+| orchestrator.javaOptions | string | `""` | Additional options for the JVM of the orchestrator, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). The options are not passed on to the worker pods, although they inherit the environment of the orchestrator. |
 | orchestrator.extraVolumes | list | `[]` | Additional volumes for the orchestrator deployment |
 | orchestrator.extraVolumeMounts | list | `[]` | Additional volume mounts for the orchestrator deployment |
 | orchestrator.extraEnv | list | `[]` | Additional environment variables for the orchestrator deployment. Must not contain variables that are already set by the chart, as duplicate entries are rejected by server-side apply. |
 | orchestrator.extraInitContainers | list | `[]` | Additional init containers for the orchestrator deployment |
-| tasks.resources | object | `{"limits":{"cpu":1,"memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}}` | CPU and memory requests and limits for the task cron jobs |
+| tasks.resources | object | `{"limits":{"cpu":1,"memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}}` | CPU and memory requests and limits for the task cron jobs. See [Sizing the JVM-based components](#sizing-the-jvm-based-components) for how they affect the JVM. |
 | tasks.certificates.path | string | `""` | Path to a directory containing PEM-encoded certificates to import into the Java keystore at startup. Each file in the directory must contain one PEM-encoded certificate. When set, the container command is overridden to run the import script before starting the application. Typical usage: mount a Kubernetes Secret (one key per certificate) via extraVolumes and extraVolumeMounts, then set this to the mount path. |
+| tasks.javaOptions | string | `""` | Additional options for the JVM of the task cron jobs, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). |
 | tasks.extraVolumes | list | `[]` | Additional volumes for the task cron jobs |
 | tasks.extraVolumeMounts | list | `[]` | Additional volume mounts for the task cron jobs |
 | tasks.extraEnv | list | `[]` | Additional environment variables for the task cron jobs. Must not contain variables that are already set by the chart, as duplicate entries are rejected by server-side apply. |
