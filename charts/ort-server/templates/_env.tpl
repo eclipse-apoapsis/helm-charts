@@ -221,7 +221,8 @@ minimumIdle: DB_MINIMUM_IDLE
 {{/*
 The effective database connection pool settings of a component as YAML map from setting names to string values. Settings
 of the component take precedence over the global settings in `database`. Settings that are set in neither are omitted,
-so that the defaults of ORT Server apply. Expects a dict with:
+so that the defaults of ORT Server apply. If `maximumPoolSize` is set but `minimumIdle` is not, `minimumIdle` is set to
+the same value to get a fixed-size pool, as recommended by HikariCP. Expects a dict with:
   - root: the root template context (.)
   - overrides: the database settings of the component, may be empty
 */}}
@@ -235,6 +236,9 @@ so that the defaults of ORT Server apply. Expects a dict with:
   {{- else if include "ortserver.isSet" (get $global $key) -}}
     {{- $_ := set $result $key (include "ortserver.formatNumber" (get $global $key)) -}}
   {{- end -}}
+{{- end -}}
+{{- if and (hasKey $result "maximumPoolSize") (not (hasKey $result "minimumIdle")) -}}
+  {{- $_ := set $result "minimumIdle" $result.maximumPoolSize -}}
 {{- end -}}
 {{- toYaml $result -}}
 {{- end -}}
