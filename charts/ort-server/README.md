@@ -8,7 +8,8 @@ A generic Helm chart for the ORT Server.
 
 ## Sizing the JVM-based components
 
-Core, the orchestrator, and the task cron jobs run on the JVM, which sizes itself from the resource limits of the container:
+Core, the orchestrator, the task cron jobs, and the workers run on the JVM, which sizes itself from the resource limits
+of the container:
 
 - The maximum heap size is a percentage of the memory limit, 25% by default. Change it with `-XX:MaxRAMPercentage` in the
   `javaOptions` of the component. Leave enough memory for the non-heap memory of the JVM, like metaspace, thread stacks,
@@ -27,9 +28,29 @@ The JVM options of a component are set in its `javaOptions` value and are append
 environment variable. Do not set `JAVA_TOOL_OPTIONS` or `JDK_JAVA_OPTIONS` via `extraEnv`: the chart sets the former, and
 the latter contains options that the ORT Server images require.
 
-The worker pods inherit the environment of the orchestrator, but the chart prevents the JVM options of the orchestrator
-from being applied to them, because the workers start child processes in the same container, which would inherit the
-options as well.
+### Workers
+
+The JVM options of the workers are set in `transport.kubernetes.<worker>.javaOptions`. The worker pods inherit the
+environment of the orchestrator, but not its JVM options. How large a share of the memory limit the heap can get depends
+on whether the worker runs other processes:
+
+- The advisor, config, evaluator, notifier, and reporter workers only run Java code, so the heap can get most of the
+  memory: 60% by default for the small containers of the advisor and the config worker, and 70% for the others. The
+  rest is needed for the non-heap memory of the JVM, for example for compiling the `.kts` scripts.
+- The analyzer and the scanner run package managers and local scanners like ScanCode as separate processes, which need
+  most of the memory, so they keep the default of the JVM. Other JVMs started in the container, like that of sbt, also
+  read `JAVA_TOOL_OPTIONS`, so the options of the analyzer apply to them as well. With the phases of the analyzer enabled,
+  the options reach the analysis container only if `JAVA_TOOL_OPTIONS` is in `phases.analysisEnvironmentAllowlist`. To
+  set options only for the JVM of the analysis phase, add them to the `java` command in `phases.analysisArgs` instead.
+
+If a worker runs out of memory:
+
+- If it fails with `OutOfMemoryError: Java heap space`, the heap is too small. Raise the memory limit, or, for a worker
+  that only runs Java code, `-XX:MaxRAMPercentage`.
+- If the pod is terminated with `OOMKilled`, the container needs more memory outside the heap. Raise the memory limit,
+  or lower `-XX:MaxRAMPercentage`.
+
+No garbage collector is configured for the workers, as the choice of the JVM suits batch jobs.
 
 ## Database connection pools
 
@@ -156,6 +177,7 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | transport.kubernetes.advisor.cpuLimit | string | `""` | CPU limit for advisor worker pods. If not set, no CPU limit is defined. |
 | transport.kubernetes.advisor.memoryRequest | string | `"1Gi"` | Memory request for advisor worker pods. If not set, no memory request is defined. |
 | transport.kubernetes.advisor.memoryLimit | string | `"1Gi"` | Memory limit for advisor worker pods. If not set, no memory limit is defined. |
+| transport.kubernetes.advisor.javaOptions | string | `"-XX:MaxRAMPercentage=60"` | Additional options for the JVM of the advisor worker pods, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the maximum heap size is set to 60% of the memory limit, as the advisor only runs Java code and the small default container needs a larger share for the non-heap memory. |
 | transport.kubernetes.advisor.mountEmptyDirs | string | `""` | EmptyDir volumes to mount into the advisor worker pods. Each entry must be in the format "name->path|subPath", where "name" is the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional subPath of the volume to mount. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.advisor.mountPvcs | string | `""` | PVCs to mount into the advisor worker pods. Each entry must be in the format "pvcName->path|subPath,access", where "pvcName" is the name of the PVC to mount, "path" is the path inside the container to mount the PVC to, "subPath" is an optional subPath of the PVC to mount, and "access" is either "R" for read-only or "W" for read-write access. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.advisor.mountSecrets | string | `""` | Secrets to mount into the advisor worker pods. Each entry must be in the format "secret->path|subPath", where "secret" is the name of the Secret to mount, "path" is the path inside the container to mount the Secret to, and "subPath" is an optional subPath of the Secret to mount. |
@@ -169,6 +191,7 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | transport.kubernetes.analyzer.cpuLimit | string | `""` | CPU limit for analyzer worker pods. If not set, no CPU limit is defined. |
 | transport.kubernetes.analyzer.memoryRequest | string | `"4Gi"` | Memory request for analyzer worker pods. If not set, no memory request is defined. |
 | transport.kubernetes.analyzer.memoryLimit | string | `"4Gi"` | Memory limit for analyzer worker pods. If not set, no memory limit is defined. |
+| transport.kubernetes.analyzer.javaOptions | string | `""` | Additional options for the JVM of the analyzer worker pods, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). Empty by default, as the package managers run as child processes that need most of the memory, and other JVMs started in the container, like that of sbt, also read `JAVA_TOOL_OPTIONS`. If phases are enabled, the options reach the analysis container only if `JAVA_TOOL_OPTIONS` is in `phases.analysisEnvironmentAllowlist`. To set options only for the JVM of the analysis phase, add them to the `java` command in `phases.analysisArgs` instead. |
 | transport.kubernetes.analyzer.mountEmptyDirs | string | `""` | EmptyDir volumes to mount into the analyzer worker pods. Each entry must be in the format "name->path|subPath", where "name" is the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional subPath of the volume to mount. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.analyzer.mountPvcs | string | `""` | PVCs to mount into the analyzer worker pods. Each entry must be in the format "pvcName->path|subPath,access", where "pvcName" is the name of the PVC to mount, "path" is the path inside the container to mount the PVC to, "subPath" is an optional subPath of the PVC to mount, and "access" is either "R" for read-only or "W" for read-write access. Multiple entries must be separated by whitespace. Optionally prefix an entry with "mountName=" and reference that name in phases.preparationVolumeMounts or phases.resultVolumeMounts to mount it only in the selected containers. Unnamed mounts are added to all containers. |
 | transport.kubernetes.analyzer.mountSecrets | string | `""` | Secrets to mount into the analyzer worker pods. Each entry must be in the format "secret->path|subPath", where "secret" is the name of the Secret to mount, "path" is the path inside the container to mount the Secret to, and "subPath" is an optional subPath of the Secret to mount. Multiple entries must be separated by whitespace. Optionally prefix an entry with "mountName=" and reference that name in phases.preparationVolumeMounts or phases.resultVolumeMounts to mount it only in the selected containers. Unnamed mounts are added to all containers. |
@@ -176,6 +199,7 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | transport.kubernetes.config.cpuLimit | string | `""` | CPU limit for config worker pods. If not set, no CPU limit is defined. |
 | transport.kubernetes.config.memoryRequest | string | `"1Gi"` | Memory request for config worker pods. If not set, no memory request is defined. |
 | transport.kubernetes.config.memoryLimit | string | `"1Gi"` | Memory limit for config worker pods. If not set, no memory limit is defined. |
+| transport.kubernetes.config.javaOptions | string | `"-XX:MaxRAMPercentage=60"` | Additional options for the JVM of the config worker pods, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the maximum heap size is set to 60% of the memory limit, as the config worker only runs Java code and the small default container needs a larger share for the non-heap memory. |
 | transport.kubernetes.config.mountEmptyDirs | string | `""` | EmptyDir volumes to mount into the config worker pods. Each entry must be in the format "name->path|subPath", where "name" is the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional subPath of the volume to mount. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.config.mountPvcs | string | `""` | PVCs to mount into the config worker pods. Each entry must be in the format "pvcName->path|subPath,access", where "pvcName" is the name of the PVC to mount, "path" is the path inside the container to mount the PVC to, "subPath" is an optional subPath of the PVC to mount, and "access" is either "R" for read-only or "W" for read-write access. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.config.mountSecrets | string | `""` | Secrets to mount into the config worker pods. Each entry must be in the format "secret->path|subPath", where "secret" is the name of the Secret to mount, "path" is the path inside the container to mount the Secret to, and "subPath" is an optional subPath of the Secret to mount. |
@@ -183,6 +207,7 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | transport.kubernetes.evaluator.cpuLimit | string | `""` | CPU limit for evaluator worker pods. If not set, no CPU limit is defined. |
 | transport.kubernetes.evaluator.memoryRequest | string | `"4Gi"` | Memory request for evaluator worker pods. If not set, no memory request is defined. |
 | transport.kubernetes.evaluator.memoryLimit | string | `"4Gi"` | Memory limit for evaluator worker pods. If not set, no memory limit is defined. |
+| transport.kubernetes.evaluator.javaOptions | string | `"-XX:MaxRAMPercentage=70"` | Additional options for the JVM of the evaluator worker pods, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the maximum heap size is set to 70% of the memory limit, as the evaluator only runs Java code and holds the whole ORT result in the heap. |
 | transport.kubernetes.evaluator.mountEmptyDirs | string | `""` | EmptyDir volumes to mount into the evaluator worker pods. Each entry must be in the format "name->path|subPath", where "name" is the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional subPath of the volume to mount. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.evaluator.mountPvcs | string | `""` | PVCs to mount into the evaluator worker pods. Each entry must be in the format "pvcName->path|subPath,access", where "pvcName" is the name of the PVC to mount, "path" is the path inside the container to mount the PVC to, "subPath" is an optional subPath of the PVC to mount, and "access" is either "R" for read-only or "W" for read-write access. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.evaluator.mountSecrets | string | `""` | Secrets to mount into the evaluator worker pods. Each entry must be in the format "secret->path|subPath", where "secret" is the name of the Secret to mount, "path" is the path inside the container to mount the Secret to, and "subPath" is an optional subPath of the Secret to mount. |
@@ -190,6 +215,7 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | transport.kubernetes.notifier.cpuLimit | string | `""` | CPU limit for notifier worker pods. If not set, no CPU limit is defined. |
 | transport.kubernetes.notifier.memoryRequest | string | `"4Gi"` | Memory request for notifier worker pods. If not set, no memory request is defined. |
 | transport.kubernetes.notifier.memoryLimit | string | `"4Gi"` | Memory limit for notifier worker pods. If not set, no memory limit is defined. |
+| transport.kubernetes.notifier.javaOptions | string | `"-XX:MaxRAMPercentage=70"` | Additional options for the JVM of the notifier worker pods, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the maximum heap size is set to 70% of the memory limit, as the notifier only runs Java code and holds the whole ORT result in the heap. |
 | transport.kubernetes.notifier.mountEmptyDirs | string | `""` | EmptyDir volumes to mount into the notifier worker pods. Each entry must be in the format "name->path|subPath", where "name" is the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional subPath of the volume to mount. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.notifier.mountPvcs | string | `""` | PVCs to mount into the notifier worker pods. Each entry must be in the format "pvcName->path|subPath,access", where "pvcName" is the name of the PVC to mount, "path" is the path inside the container to mount the PVC to, "subPath" is an optional subPath of the PVC to mount, and "access" is either "R" for read-only or "W" for read-write access. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.notifier.mountSecrets | string | `""` | Secrets to mount into the notifier worker pods. Each entry must be in the format "secret->path|subPath", where "secret" is the name of the Secret to mount, "path" is the path inside the container to mount the Secret to, and "subPath" is an optional subPath of the Secret to mount. |
@@ -197,6 +223,7 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | transport.kubernetes.reporter.cpuLimit | string | `""` | CPU limit for reporter worker pods. If not set, no CPU limit is defined. |
 | transport.kubernetes.reporter.memoryRequest | string | `"4Gi"` | Memory request for reporter worker pods. If not set, no memory request is defined. |
 | transport.kubernetes.reporter.memoryLimit | string | `"4Gi"` | Memory limit for reporter worker pods. If not set, no memory limit is defined. |
+| transport.kubernetes.reporter.javaOptions | string | `"-XX:MaxRAMPercentage=70"` | Additional options for the JVM of the reporter worker pods, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the maximum heap size is set to 70% of the memory limit, as the reporter only runs Java code and holds the whole ORT result in the heap. |
 | transport.kubernetes.reporter.mountEmptyDirs | string | `""` | EmptyDir volumes to mount into the reporter worker pods. Each entry must be in the format "name->path|subPath", where "name" is the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional subPath of the volume to mount. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.reporter.mountPvcs | string | `""` | PVCs to mount into the reporter worker pods. Each entry must be in the format "pvcName->path|subPath,access", where "pvcName" is the name of the PVC to mount, "path" is the path inside the container to mount the PVC to, "subPath" is an optional subPath of the PVC to mount, and "access" is either "R" for read-only or "W" for read-write access. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.reporter.mountSecrets | string | `""` | Secrets to mount into the reporter worker pods. Each entry must be in the format "secret->path|subPath", where "secret" is the name of the Secret to mount, "path" is the path inside the container to mount the Secret to, and "subPath" is an optional subPath of the Secret to mount. |
@@ -204,6 +231,7 @@ and orchestrator replicas, task cron jobs, and worker pods running in parallel.
 | transport.kubernetes.scanner.cpuLimit | string | `""` | CPU limit for scanner worker pods. If not set, no CPU limit is defined. |
 | transport.kubernetes.scanner.memoryRequest | string | `"8Gi"` | Memory request for scanner worker pods. If not set, no memory request is defined. |
 | transport.kubernetes.scanner.memoryLimit | string | `"8Gi"` | Memory limit for scanner worker pods. If not set, no memory limit is defined. |
+| transport.kubernetes.scanner.javaOptions | string | `""` | Additional options for the JVM of the scanner worker pods, which are appended to the `JAVA_TOOL_OPTIONS` environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). Empty by default, as local scanners like ScanCode run in separate processes, one per CPU, that need most of the memory. |
 | transport.kubernetes.scanner.mountEmptyDirs | string | `""` | EmptyDir volumes to mount into the scanner worker pods. Each entry must be in the format "name->path|subPath", where "name" is the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional subPath of the volume to mount. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.scanner.mountPvcs | string | `""` | PVCs to mount into the scanner worker pods. Each entry must be in the format "pvcName->path|subPath,access", where "pvcName" is the name of the PVC to mount, "path" is the path inside the container to mount the PVC to, "subPath" is an optional subPath of the PVC to mount, and "access" is either "R" for read-only or "W" for read-write access. Multiple entries must be separated by whitespace. |
 | transport.kubernetes.scanner.mountSecrets | string | `""` | Secrets to mount into the scanner worker pods. Each entry must be in the format "secret->path|subPath", where "secret" is the name of the Secret to mount, "path" is the path inside the container to mount the Secret to, and "subPath" is an optional subPath of the Secret to mount. |

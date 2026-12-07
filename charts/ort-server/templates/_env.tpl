@@ -260,25 +260,29 @@ Environment variables to configure the database connection pool of a component. 
 {{/*
 Environment variables of the orchestrator that override settings for the worker pods. The Kubernetes transport passes
 the whole environment of the orchestrator to the worker pods, where variables prefixed with the uppercase name of the
-worker, for example `ANALYZER_`, replace the variables without the prefix. This is used to keep the JVM options and the
-database connection pool settings of the orchestrator out of the worker pods:
-  - The JVM options of the orchestrator are not applied to the workers, because they start child processes in the same
-    container, which would inherit options like the maximum heap size.
+worker, for example `ANALYZER_`, replace the variables without the prefix. This is used to apply the JVM options and the
+database connection pool settings of the workers instead of those of the orchestrator:
+  - The JVM options of a worker replace those of the orchestrator if they differ. The options of the orchestrator are
+    never applied to the workers, because they start child processes in the same container, which would inherit options
+    like the maximum heap size.
   - The database connection pool settings of the workers are applied if they differ from those of the orchestrator.
 */}}
 {{- define "ortserver.env.workerOverrides" -}}
 {{- $orchestratorPool := include "ortserver.databasePool" (dict "root" . "overrides" .Values.orchestrator.database) | fromYaml -}}
 {{- $workerPool := include "ortserver.databasePool" (dict "root" . "overrides" .Values.transport.kubernetes.database) | fromYaml -}}
 {{- $poolEnvNames := include "ortserver.databasePoolEnvNames" . | fromYaml -}}
-{{- $javaToolOptions := include "ortserver.javaToolOptions" .Values.orchestrator.javaOptions -}}
-{{- range $worker := list "ADVISOR" "ANALYZER" "CONFIG" "EVALUATOR" "NOTIFIER" "REPORTER" "SCANNER" }}
-{{- if ne $javaToolOptions (include "ortserver.javaToolOptions" "") }}
-- name: {{ $worker }}_JAVA_TOOL_OPTIONS
-  value: {{ include "ortserver.javaToolOptions" "" | quote }}
+{{- $orchestratorJavaToolOptions := include "ortserver.javaToolOptions" .Values.orchestrator.javaOptions -}}
+{{- range $worker := list "advisor" "analyzer" "config" "evaluator" "notifier" "reporter" "scanner" }}
+{{- $prefix := upper $worker -}}
+{{- $workerValues := get $.Values.transport.kubernetes $worker | default dict -}}
+{{- $javaToolOptions := include "ortserver.javaToolOptions" $workerValues.javaOptions -}}
+{{- if ne $javaToolOptions $orchestratorJavaToolOptions }}
+- name: {{ $prefix }}_JAVA_TOOL_OPTIONS
+  value: {{ $javaToolOptions | quote }}
 {{- end }}
 {{- range $key, $envName := $poolEnvNames }}
 {{- if and (hasKey $workerPool $key) (ne (get $workerPool $key) (get $orchestratorPool $key | toString)) }}
-- name: {{ $worker }}_{{ $envName }}
+- name: {{ $prefix }}_{{ $envName }}
   value: {{ get $workerPool $key | quote }}
 {{- end }}
 {{- end }}
