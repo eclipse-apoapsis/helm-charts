@@ -17,7 +17,8 @@
 
 ## Sizing the JVM-based components
 
-Core, the orchestrator, and the task cron jobs run on the JVM, which sizes itself from the resource limits of the container:
+Core, the orchestrator, the task cron jobs, and the workers run on the JVM, which sizes itself from the resource limits
+of the container:
 
 - The maximum heap size is a percentage of the memory limit, 25% by default. Change it with `-XX:MaxRAMPercentage` in the
   `javaOptions` of the component. Leave enough memory for the non-heap memory of the JVM, like metaspace, thread stacks,
@@ -36,9 +37,29 @@ The JVM options of a component are set in its `javaOptions` value and are append
 environment variable. Do not set `JAVA_TOOL_OPTIONS` or `JDK_JAVA_OPTIONS` via `extraEnv`: the chart sets the former, and
 the latter contains options that the ORT Server images require.
 
-The worker pods inherit the environment of the orchestrator, but the chart prevents the JVM options of the orchestrator
-from being applied to them, because the workers start child processes in the same container, which would inherit the
-options as well.
+### Workers
+
+The JVM options of the workers are set in `transport.kubernetes.<worker>.javaOptions`. The worker pods inherit the
+environment of the orchestrator, but not its JVM options. How large a share of the memory limit the heap can get depends
+on whether the worker runs other processes:
+
+- The advisor, config, evaluator, notifier, and reporter workers only run Java code, so the heap can get most of the
+  memory: 60% by default for the small containers of the advisor and the config worker, and 70% for the others. The
+  rest is needed for the non-heap memory of the JVM, for example for compiling the `.kts` scripts.
+- The analyzer and the scanner run package managers and local scanners like ScanCode as separate processes, which need
+  most of the memory, so they keep the default of the JVM. Other JVMs started in the container, like that of sbt, also
+  read `JAVA_TOOL_OPTIONS`, so the options of the analyzer apply to them as well. With the phases of the analyzer enabled,
+  the options reach the analysis container only if `JAVA_TOOL_OPTIONS` is in `phases.analysisEnvironmentAllowlist`. To
+  set options only for the JVM of the analysis phase, add them to the `java` command in `phases.analysisArgs` instead.
+
+If a worker runs out of memory:
+
+- If it fails with `OutOfMemoryError: Java heap space`, the heap is too small. Raise the memory limit, or, for a worker
+  that only runs Java code, `-XX:MaxRAMPercentage`.
+- If the pod is terminated with `OOMKilled`, the container needs more memory outside the heap. Raise the memory limit,
+  or lower `-XX:MaxRAMPercentage`.
+
+No garbage collector is configured for the workers, as the choice of the JVM suits batch jobs.
 
 ## Database connection pools
 

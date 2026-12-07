@@ -277,6 +277,11 @@ transport:
       memoryRequest: 1Gi
       # -- Memory limit for advisor worker pods. If not set, no memory limit is defined.
       memoryLimit: 1Gi
+      # -- Additional options for the JVM of the advisor worker pods, which are appended to the `JAVA_TOOL_OPTIONS`
+      # environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the
+      # maximum heap size is set to 60% of the memory limit, as the advisor only runs Java code and the small default
+      # container needs a larger share for the non-heap memory.
+      javaOptions: "-XX:MaxRAMPercentage=60"
       # -- EmptyDir volumes to mount into the advisor worker pods. Each entry must be in the format "name->path|subPath", where "name" is
       # the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional
       # subPath of the volume to mount. Multiple entries must be separated by whitespace.
@@ -317,6 +322,13 @@ transport:
       memoryRequest: 4Gi
       # -- Memory limit for analyzer worker pods. If not set, no memory limit is defined.
       memoryLimit: 4Gi
+      # -- Additional options for the JVM of the analyzer worker pods, which are appended to the `JAVA_TOOL_OPTIONS`
+      # environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). Empty by default, as
+      # the package managers run as child processes that need most of the memory, and other JVMs started in the container,
+      # like that of sbt, also read `JAVA_TOOL_OPTIONS`. If phases are enabled, the options reach the analysis container
+      # only if `JAVA_TOOL_OPTIONS` is in `phases.analysisEnvironmentAllowlist`. To set options only for the JVM of the
+      # analysis phase, add them to the `java` command in `phases.analysisArgs` instead.
+      javaOptions: ""
       # -- EmptyDir volumes to mount into the analyzer worker pods. Each entry must be in the format "name->path|subPath", where "name" is
       # the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional
       # subPath of the volume to mount. Multiple entries must be separated by whitespace.
@@ -342,6 +354,11 @@ transport:
       memoryRequest: 1Gi
       # -- Memory limit for config worker pods. If not set, no memory limit is defined.
       memoryLimit: 1Gi
+      # -- Additional options for the JVM of the config worker pods, which are appended to the `JAVA_TOOL_OPTIONS`
+      # environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the
+      # maximum heap size is set to 60% of the memory limit, as the config worker only runs Java code and the small default
+      # container needs a larger share for the non-heap memory.
+      javaOptions: "-XX:MaxRAMPercentage=60"
       # -- EmptyDir volumes to mount into the config worker pods. Each entry must be in the format "name->path|subPath", where "name" is
       # the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional
       # subPath of the volume to mount. Multiple entries must be separated by whitespace.
@@ -364,6 +381,11 @@ transport:
       memoryRequest: 4Gi
       # -- Memory limit for evaluator worker pods. If not set, no memory limit is defined.
       memoryLimit: 4Gi
+      # -- Additional options for the JVM of the evaluator worker pods, which are appended to the `JAVA_TOOL_OPTIONS`
+      # environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the
+      # maximum heap size is set to 70% of the memory limit, as the evaluator only runs Java code and holds the whole ORT
+      # result in the heap.
+      javaOptions: "-XX:MaxRAMPercentage=70"
       # -- EmptyDir volumes to mount into the evaluator worker pods. Each entry must be in the format "name->path|subPath", where "name" is
       # the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional
       # subPath of the volume to mount. Multiple entries must be separated by whitespace.
@@ -386,6 +408,11 @@ transport:
       memoryRequest: 4Gi
       # -- Memory limit for notifier worker pods. If not set, no memory limit is defined.
       memoryLimit: 4Gi
+      # -- Additional options for the JVM of the notifier worker pods, which are appended to the `JAVA_TOOL_OPTIONS`
+      # environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the
+      # maximum heap size is set to 70% of the memory limit, as the notifier only runs Java code and holds the whole ORT
+      # result in the heap.
+      javaOptions: "-XX:MaxRAMPercentage=70"
       # -- EmptyDir volumes to mount into the notifier worker pods. Each entry must be in the format "name->path|subPath", where "name" is
       # the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional
       # subPath of the volume to mount. Multiple entries must be separated by whitespace.
@@ -408,6 +435,11 @@ transport:
       memoryRequest: 4Gi
       # -- Memory limit for reporter worker pods. If not set, no memory limit is defined.
       memoryLimit: 4Gi
+      # -- Additional options for the JVM of the reporter worker pods, which are appended to the `JAVA_TOOL_OPTIONS`
+      # environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). By default, the
+      # maximum heap size is set to 70% of the memory limit, as the reporter only runs Java code and holds the whole ORT
+      # result in the heap.
+      javaOptions: "-XX:MaxRAMPercentage=70"
       # -- EmptyDir volumes to mount into the reporter worker pods. Each entry must be in the format "name->path|subPath", where "name" is
       # the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional
       # subPath of the volume to mount. Multiple entries must be separated by whitespace.
@@ -430,6 +462,10 @@ transport:
       memoryRequest: 8Gi
       # -- Memory limit for scanner worker pods. If not set, no memory limit is defined.
       memoryLimit: 8Gi
+      # -- Additional options for the JVM of the scanner worker pods, which are appended to the `JAVA_TOOL_OPTIONS`
+      # environment variable. See [Sizing the JVM-based components](#sizing-the-jvm-based-components). Empty by default, as
+      # local scanners like ScanCode run in separate processes, one per CPU, that need most of the memory.
+      javaOptions: ""
       # -- EmptyDir volumes to mount into the scanner worker pods. Each entry must be in the format "name->path|subPath", where "name" is
       # the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional
       # subPath of the volume to mount. Multiple entries must be separated by whitespace.
