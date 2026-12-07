@@ -385,6 +385,61 @@ spec:
             - name: EVALUATOR_SECRET_FILES
               value: {{ .Values.configSecrets.files }}
 
+            # Notifier sender (only supports Kubernetes transport for now)
+            - name: NOTIFIER_SENDER_TRANSPORT_TYPE
+              value: kubernetes
+            - name: NOTIFIER_SENDER_TRANSPORT_NAMESPACE
+              value: {{ .Release.Namespace }}
+            - name: NOTIFIER_SENDER_TRANSPORT_IMAGE_NAME
+              value: "{{ .Values.containerRegistry }}/ort-server-notifier-worker:{{ .Chart.AppVersion }}"
+            - name: NOTIFIER_SENDER_TRANSPORT_IMAGE_PULL_POLICY
+              value: {{ .Values.transport.kubernetes.imagePullPolicy }}
+            {{- with .Values.imagePullSecret }}
+            - name: NOTIFIER_SENDER_TRANSPORT_IMAGE_PULL_SECRET
+              value: {{ . | quote }}
+            {{- end }}
+            - name: NOTIFIER_SENDER_TRANSPORT_BACKOFF_LIMIT
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.backoffLimit | quote }}
+            - name: NOTIFIER_SENDER_TRANSPORT_RESTART_POLICY
+              value: {{ .Values.transport.kubernetes.restartPolicy }}
+            {{- with .Values.transport.kubernetes.notifier.cpuRequest }}
+            - name: NOTIFIER_SENDER_TRANSPORT_CPU_REQUEST
+              value: {{ include "ortserver.formatNumber" . | quote }}
+            {{- end }}
+            {{- with .Values.transport.kubernetes.notifier.cpuLimit }}
+            - name: NOTIFIER_SENDER_TRANSPORT_CPU_LIMIT
+              value: {{ include "ortserver.formatNumber" . | quote }}
+            {{- end }}
+            - name: NOTIFIER_SENDER_TRANSPORT_MEMORY_REQUEST
+              value: {{ .Values.transport.kubernetes.notifier.memoryRequest }}
+            - name: NOTIFIER_SENDER_TRANSPORT_MEMORY_LIMIT
+              value: {{ .Values.transport.kubernetes.notifier.memoryLimit }}
+            - name: NOTIFIER_SERVICE_ACCOUNT
+              value: {{ include "ortserver.fullname" . }}-workers-sa
+            {{- with include "ortserver.workerLabelsAsString" . }}
+            - name: NOTIFIER_LABELS
+              value: {{ . | quote }}
+            {{- end }}
+            - name: NOTIFIER_USER_ID
+              value: {{ include "ortserver.formatNumber" .Values.transport.kubernetes.userId | quote }}
+            # Notifier worker config used by sender
+            {{- if .Values.configFileProvider.gitConfig.enabled }}
+            - name: NOTIFIER_CONFIG_FILE_PROVIDER
+              value: git-config
+            - name: NOTIFIER_CONFIG_GIT_URL
+              value: {{ .Values.configFileProvider.gitConfig.repositoryUrl }}
+            {{- end }}
+            - name: NOTIFIER_MOUNT_EMPTY_DIRS
+              value: {{ .Values.transport.kubernetes.notifier.mountEmptyDirs }}
+            - name: NOTIFIER_MOUNT_PVCS
+              value: {{ .Values.transport.kubernetes.notifier.mountPvcs }}
+            - name: NOTIFIER_MOUNT_SECRETS
+              value: {{ .Values.transport.kubernetes.notifier.mountSecrets }}
+            - name: NOTIFIER_SECRET_PROVIDER
+              value: {{ .Values.configSecrets.name }}
+            - name: NOTIFIER_SECRET_FILES
+              value: {{ .Values.configSecrets.files }}
+
             # Reporter sender (only supports Kubernetes transport for now)
             - name: REPORTER_SENDER_TRANSPORT_TYPE
               value: kubernetes

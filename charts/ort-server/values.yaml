@@ -377,6 +377,28 @@ transport:
       # name of the Secret to mount, "path" is the path inside the container to mount the Secret to, and "subPath" is an optional subPath of
       # the Secret to mount.
       mountSecrets: ""
+    notifier:
+      # -- CPU request for notifier worker pods. If not set, no CPU request is defined.
+      cpuRequest: ""
+      # -- CPU limit for notifier worker pods. If not set, no CPU limit is defined.
+      cpuLimit: ""
+      # -- Memory request for notifier worker pods. If not set, no memory request is defined.
+      memoryRequest: 4Gi
+      # -- Memory limit for notifier worker pods. If not set, no memory limit is defined.
+      memoryLimit: 4Gi
+      # -- EmptyDir volumes to mount into the notifier worker pods. Each entry must be in the format "name->path|subPath", where "name" is
+      # the name of the EmptyDir volume, "path" is the path inside the container to mount the volume to, and "subPath" is an optional
+      # subPath of the volume to mount. Multiple entries must be separated by whitespace.
+      mountEmptyDirs: ""
+      # -- PVCs to mount into the notifier worker pods. Each entry must be in the format "pvcName->path|subPath,access", where "pvcName" is
+      # the name of the PVC to mount, "path" is the path inside the container to mount the PVC to, "subPath" is an optional subPath of the
+      # PVC to mount, and "access" is either "R" for read-only or "W" for read-write access. Multiple entries must be separated by
+      # whitespace.
+      mountPvcs: ""
+      # -- Secrets to mount into the notifier worker pods. Each entry must be in the format "secret->path|subPath", where "secret" is the
+      # name of the Secret to mount, "path" is the path inside the container to mount the Secret to, and "subPath" is an optional subPath of
+      # the Secret to mount.
+      mountSecrets: ""
     reporter:
       # -- CPU request for reporter worker pods. If not set, no CPU request is defined.
       cpuRequest: ""
