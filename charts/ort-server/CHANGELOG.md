@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.32.1](https://github.com/eclipse-apoapsis/helm-charts/compare/ort-server-v0.32.0...ort-server-v0.32.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* Configure the sender of the notifier worker ([701a12b](https://github.com/eclipse-apoapsis/helm-charts/commit/701a12b9e545a0ed24bd4b12a04f6534b12605df))
+
+
+### Performance Improvements
+
+* Add JVM options for the workers with sensible defaults ([a72f3a5](https://github.com/eclipse-apoapsis/helm-charts/commit/a72f3a5483a8dc8f85be62a9a57201c21aa9a9fb))
+
+
+### Dependencies
+
+* update dependency eclipse-apoapsis/ort-server to v0.108.0 ([a250772](https://github.com/eclipse-apoapsis/helm-charts/commit/a250772c8831a9ab298a13ca9a5bd13e1a577819))
+
 ## [0.32.0](https://github.com/eclipse-apoapsis/helm-charts/compare/ort-server-v0.31.0...ort-server-v0.32.0) (2026-12-02)
 
 
