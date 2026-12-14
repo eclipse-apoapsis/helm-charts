@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.3](https://github.com/eclipse-apoapsis/helm-charts/compare/ort-server-v0.32.2...ort-server-v0.32.3) (2026-12-14)
+
+
+### Dependencies
+
+* update dependency eclipse-apoapsis/ort-server to v0.110.0 ([5580455](https://github.com/eclipse-apoapsis/helm-charts/commit/55804552b60c87ff1dec1099e175ceda96d935d5))
+
 ## [0.32.2](https://github.com/eclipse-apoapsis/helm-charts/compare/ort-server-v0.32.1...ort-server-v0.32.2) (2026-12-08)
 
 
